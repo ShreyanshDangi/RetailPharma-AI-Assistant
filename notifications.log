@@ -1,0 +1,591 @@
+[2026-05-24 00:05:20] [TEST]
+Test notification — PharmAI system is running.
+------------------------------------------------------------
+[2026-05-24 00:05:20] [WHOLESALER_REPLIED]
+💊 PharmAI — Wholesaler Reply Received
+
+Medicine  : Azithral 500 Tablet
+Wholesaler: Rajasthan Pharma Distributors
+Status    : Reply received — order is ready
+
+Order ID  : #7
+Action    : Go to PharmAI dashboard → Order Medicine → Confirm Order
+
+Or confirm via API:
+POST /api/orders/confirm/7
+------------------------------------------------------------
+[2026-05-24 00:05:20] [ORDER_CONFIRMED]
+✅ PharmAI — Order Confirmed
+
+Order ID  : #1
+Medicine  : Azithral 500 Tablet
+Supplier  : Rajasthan Pharma Distributors
+Total     : ₹980.00
+
+Purchase order PDF is ready.
+Download: GET /api/orders/download-pdf/1
+
+Mark as delivered when medicines arrive:
+PUT /api/orders/1/status → delivered
+------------------------------------------------------------
+[2026-05-24 00:05:20] [EXPIRY_ALERT]
+⚠️ PharmAI — Expiry Alert
+
+2 medicine(s) need attention:
+
+🔴 Omez 20 Capsule — EXPIRED (5 days ago) · 40 units remaining
+🟡 Allegra 120 Tablet — expires in 12 days · 25 units
+
+Please remove expired stock and reorder if needed.
+Go to: PharmAI Dashboard → My Inventory
+------------------------------------------------------------
+[2026-05-24 00:05:20] [LOW_STOCK]
+⬇️ PharmAI — Low Stock Alert
+
+1 medicine(s) running low:
+
+🔸 Pan 40 Tablet — only 5 unit(s) left
+
+Consider reordering soon.
+Go to: PharmAI Dashboard → Order Medicine
+------------------------------------------------------------
+[2026-05-24 00:05:36] [EXPIRY_ALERT]
+⚠️ PharmAI — Expiry Alert
+
+2 medicine(s) need attention:
+
+🔴 Allegra 120 Tablet — EXPIRED (297 days ago) · 25 units remaining
+🔴 Omez 20 Capsule — EXPIRED (266 days ago) · 40 units remaining
+
+Please remove expired stock and reorder if needed.
+Go to: PharmAI Dashboard → My Inventory
+------------------------------------------------------------
+[2026-05-24 00:28:29] [TEST]
+Test notification — PharmAI system is running.
+------------------------------------------------------------
+[2026-05-24 00:28:29] [WHOLESALER_REPLIED]
+💊 PharmAI — Wholesaler Reply Received
+
+Medicine  : Azithral 500 Tablet
+Wholesaler: Rajasthan Pharma Distributors
+Status    : Reply received — order is ready
+
+Order ID  : #7
+Action    : Go to PharmAI dashboard → Order Medicine → Confirm Order
+
+Or confirm via API:
+POST /api/orders/confirm/7
+------------------------------------------------------------
+[2026-05-24 00:28:29] [ORDER_CONFIRMED]
+✅ PharmAI — Order Confirmed
+
+Order ID  : #1
+Medicine  : Azithral 500 Tablet
+Supplier  : Rajasthan Pharma Distributors
+Total     : ₹980.00
+
+Purchase order PDF is ready.
+Download: GET /api/orders/download-pdf/1
+
+Mark as delivered when medicines arrive:
+PUT /api/orders/1/status → delivered
+------------------------------------------------------------
+[2026-05-24 00:28:29] [EXPIRY_ALERT]
+⚠️ PharmAI — Expiry Alert
+
+2 medicine(s) need attention:
+
+🔴 Omez 20 Capsule — EXPIRED (5 days ago) · 40 units remaining
+🟡 Allegra 120 Tablet — expires in 12 days · 25 units
+
+Please remove expired stock and reorder if needed.
+Go to: PharmAI Dashboard → My Inventory
+------------------------------------------------------------
+[2026-05-24 00:28:29] [LOW_STOCK]
+⬇️ PharmAI — Low Stock Alert
+
+1 medicine(s) running low:
+
+🔸 Pan 40 Tablet — only 5 unit(s) left
+
+Consider reordering soon.
+Go to: PharmAI Dashboard → Order Medicine
+------------------------------------------------------------
+[2026-05-24 00:30:53] [TEST]
+Test notification — PharmAI system is running.
+------------------------------------------------------------
+[2026-05-24 00:30:57] [WHOLESALER_REPLIED]
+💊 PharmAI — Wholesaler Reply Received
+
+Medicine  : Azithral 500 Tablet
+Wholesaler: Rajasthan Pharma Distributors
+Status    : Reply received — order is ready
+
+Order ID  : #7
+Action    : Go to PharmAI dashboard → Order Medicine → Confirm Order
+
+Or confirm via API:
+POST /api/orders/confirm/7
+------------------------------------------------------------
+[2026-05-24 00:30:57] [ORDER_CONFIRMED]
+✅ PharmAI — Order Confirmed
+
+Order ID  : #1
+Medicine  : Azithral 500 Tablet
+Supplier  : Rajasthan Pharma Distributors
+Total     : ₹980.00
+
+Purchase order PDF is ready.
+Download: GET /api/orders/download-pdf/1
+
+Mark as delivered when medicines arrive:
+PUT /api/orders/1/status → delivered
+------------------------------------------------------------
+[2026-05-24 00:30:58] [EXPIRY_ALERT]
+⚠️ PharmAI — Expiry Alert
+
+2 medicine(s) need attention:
+
+🔴 Omez 20 Capsule — EXPIRED (5 days ago) · 40 units remaining
+🟡 Allegra 120 Tablet — expires in 12 days · 25 units
+
+Please remove expired stock and reorder if needed.
+Go to: PharmAI Dashboard → My Inventory
+------------------------------------------------------------
+[2026-05-24 00:30:58] [LOW_STOCK]
+⬇️ PharmAI — Low Stock Alert
+
+1 medicine(s) running low:
+
+🔸 Pan 40 Tablet — only 5 unit(s) left
+
+Consider reordering soon.
+Go to: PharmAI Dashboard → Order Medicine
+------------------------------------------------------------
+[2026-05-24 00:32:50] [TEST]
+Test notification — PharmAI system is running.
+------------------------------------------------------------
+[2026-05-24 00:32:52] [WHOLESALER_REPLIED]
+💊 PharmAI — Wholesaler Reply Received
+
+Medicine  : Azithral 500 Tablet
+Wholesaler: Rajasthan Pharma Distributors
+Status    : Reply received — order is ready
+
+Order ID  : #7
+Action    : Go to PharmAI dashboard → Order Medicine → Confirm Order
+
+Or confirm via API:
+POST /api/orders/confirm/7
+------------------------------------------------------------
+[2026-05-24 00:32:52] [ORDER_CONFIRMED]
+✅ PharmAI — Order Confirmed
+
+Order ID  : #1
+Medicine  : Azithral 500 Tablet
+Supplier  : Rajasthan Pharma Distributors
+Total     : ₹980.00
+
+Purchase order PDF is ready.
+Download: GET /api/orders/download-pdf/1
+
+Mark as delivered when medicines arrive:
+PUT /api/orders/1/status → delivered
+------------------------------------------------------------
+[2026-05-24 00:32:53] [EXPIRY_ALERT]
+⚠️ PharmAI — Expiry Alert
+
+2 medicine(s) need attention:
+
+🔴 Omez 20 Capsule — EXPIRED (5 days ago) · 40 units remaining
+🟡 Allegra 120 Tablet — expires in 12 days · 25 units
+
+Please remove expired stock and reorder if needed.
+Go to: PharmAI Dashboard → My Inventory
+------------------------------------------------------------
+[2026-05-24 00:32:54] [LOW_STOCK]
+⬇️ PharmAI — Low Stock Alert
+
+1 medicine(s) running low:
+
+🔸 Pan 40 Tablet — only 5 unit(s) left
+
+Consider reordering soon.
+Go to: PharmAI Dashboard → Order Medicine
+------------------------------------------------------------
+[2026-05-24 00:40:11] [TEST]
+Test notification — PharmAI system is running.
+------------------------------------------------------------
+[2026-05-24 00:40:12] [WHOLESALER_REPLIED]
+💊 PharmAI — Wholesaler Reply Received
+
+Medicine  : Azithral 500 Tablet
+Wholesaler: Rajasthan Pharma Distributors
+Status    : Reply received — order is ready
+
+Order ID  : #7
+Action    : Go to PharmAI dashboard → Order Medicine → Confirm Order
+
+Or confirm via API:
+POST /api/orders/confirm/7
+------------------------------------------------------------
+[2026-05-24 00:40:13] [ORDER_CONFIRMED]
+✅ PharmAI — Order Confirmed
+
+Order ID  : #1
+Medicine  : Azithral 500 Tablet
+Supplier  : Rajasthan Pharma Distributors
+Total     : ₹980.00
+
+Purchase order PDF is ready.
+Download: GET /api/orders/download-pdf/1
+
+Mark as delivered when medicines arrive:
+PUT /api/orders/1/status → delivered
+------------------------------------------------------------
+[2026-05-24 00:40:13] [EXPIRY_ALERT]
+⚠️ PharmAI — Expiry Alert
+
+2 medicine(s) need attention:
+
+🔴 Omez 20 Capsule — EXPIRED (5 days ago) · 40 units remaining
+🟡 Allegra 120 Tablet — expires in 12 days · 25 units
+
+Please remove expired stock and reorder if needed.
+Go to: PharmAI Dashboard → My Inventory
+------------------------------------------------------------
+[2026-05-24 00:40:13] [LOW_STOCK]
+⬇️ PharmAI — Low Stock Alert
+
+1 medicine(s) running low:
+
+🔸 Pan 40 Tablet — only 5 unit(s) left
+
+Consider reordering soon.
+Go to: PharmAI Dashboard → Order Medicine
+------------------------------------------------------------
+[2026-05-24 00:42:09] [TEST]
+Test notification — PharmAI system is running.
+------------------------------------------------------------
+[2026-05-24 00:42:10] [WHOLESALER_REPLIED]
+💊 PharmAI — Wholesaler Reply Received
+
+Medicine  : Azithral 500 Tablet
+Wholesaler: Rajasthan Pharma Distributors
+Status    : Reply received — order is ready
+
+Order ID  : #7
+Action    : Go to PharmAI dashboard → Order Medicine → Confirm Order
+
+Or confirm via API:
+POST /api/orders/confirm/7
+------------------------------------------------------------
+[2026-05-24 00:42:11] [ORDER_CONFIRMED]
+✅ PharmAI — Order Confirmed
+
+Order ID  : #1
+Medicine  : Azithral 500 Tablet
+Supplier  : Rajasthan Pharma Distributors
+Total     : ₹980.00
+
+Purchase order PDF is ready.
+Download: GET /api/orders/download-pdf/1
+
+Mark as delivered when medicines arrive:
+PUT /api/orders/1/status → delivered
+------------------------------------------------------------
+[2026-05-24 00:42:11] [EXPIRY_ALERT]
+⚠️ PharmAI — Expiry Alert
+
+2 medicine(s) need attention:
+
+🔴 Omez 20 Capsule — EXPIRED (5 days ago) · 40 units remaining
+🟡 Allegra 120 Tablet — expires in 12 days · 25 units
+
+Please remove expired stock and reorder if needed.
+Go to: PharmAI Dashboard → My Inventory
+------------------------------------------------------------
+[2026-05-24 00:42:12] [LOW_STOCK]
+⬇️ PharmAI — Low Stock Alert
+
+1 medicine(s) running low:
+
+🔸 Pan 40 Tablet — only 5 unit(s) left
+
+Consider reordering soon.
+Go to: PharmAI Dashboard → Order Medicine
+------------------------------------------------------------
+[2026-05-24 00:42:42] [EXPIRY_ALERT]
+⚠️ PharmAI — Expiry Alert
+
+2 medicine(s) need attention:
+
+🔴 Allegra 120 Tablet — EXPIRED (297 days ago) · 25 units remaining
+🔴 Omez 20 Capsule — EXPIRED (266 days ago) · 40 units remaining
+
+Please remove expired stock and reorder if needed.
+Go to: PharmAI Dashboard → My Inventory
+------------------------------------------------------------
+[2026-05-24 00:51:13] [EXPIRY_ALERT]
+⚠️ PharmAI — Expiry Alert
+
+2 medicine(s) need attention:
+
+🔴 Allegra 120 Tablet — EXPIRED (297 days ago) · 25 units remaining
+🔴 Omez 20 Capsule — EXPIRED (266 days ago) · 40 units remaining
+
+Please remove expired stock and reorder if needed.
+Go to: PharmAI Dashboard → My Inventory
+------------------------------------------------------------
+[2026-05-24 00:54:40] [EXPIRY_ALERT]
+⚠️ PharmAI — Expiry Alert
+
+2 medicine(s) need attention:
+
+🔴 Allegra 120 Tablet — EXPIRED (297 days ago) · 25 units remaining
+🔴 Omez 20 Capsule — EXPIRED (266 days ago) · 40 units remaining
+
+Please remove expired stock and reorder if needed.
+Go to: PharmAI Dashboard → My Inventory
+------------------------------------------------------------
+[2026-05-24 15:50:05] [WHOLESALER_REPLIED]
+💊 PharmAI — Wholesaler Reply Received
+
+Medicine  : Ofloxacin
+Wholesaler: Sharma Medical Wholesale
+Status    : Reply received — order is ready
+
+Order ID  : #13
+Action    : Go to PharmAI dashboard → Order Medicine → Confirm Order
+
+Or confirm via API:
+POST /api/orders/confirm/13
+------------------------------------------------------------
+[2026-05-24 15:54:41] [ORDER_CONFIRMED]
+✅ PharmAI — Order Confirmed
+
+Order ID  : #1
+Medicine  : Ofloxacin
+Supplier  : Sharma Medical Wholesale
+Total     : ₹425.00
+
+Purchase order PDF is ready.
+Download: GET /api/orders/download-pdf/1
+
+Mark as delivered when medicines arrive:
+PUT /api/orders/1/status → delivered
+------------------------------------------------------------
+[2026-05-24 15:57:39] [WHOLESALER_REPLIED]
+💊 PharmAI — Wholesaler Reply Received
+
+Medicine  : paracetamaol
+Wholesaler: Sharma Medical Wholesale
+Status    : Reply received — order is ready
+
+Order ID  : #14
+Action    : Go to PharmAI dashboard → Order Medicine → Confirm Order
+
+Or confirm via API:
+POST /api/orders/confirm/14
+------------------------------------------------------------
+[2026-05-24 15:58:01] [ORDER_CONFIRMED]
+✅ PharmAI — Order Confirmed
+
+Order ID  : #2
+Medicine  : paracetamaol
+Supplier  : Sharma Medical Wholesale
+Total     : ₹425.00
+
+Purchase order PDF is ready.
+Download: GET /api/orders/download-pdf/2
+
+Mark as delivered when medicines arrive:
+PUT /api/orders/2/status → delivered
+------------------------------------------------------------
+[2026-05-25 11:28:07] [WHOLESALER_REPLIED]
+💊 PharmAI — Wholesaler Reply Received
+
+Medicine  : ofloxacin
+Wholesaler: Sharma Medical Wholesale
+Status    : Reply received — order is ready
+
+Order ID  : #16
+Action    : Go to PharmAI dashboard → Order Medicine → Confirm Order
+
+Or confirm via API:
+POST /api/orders/confirm/16
+------------------------------------------------------------
+[2026-05-25 11:28:34] [ORDER_CONFIRMED]
+✅ PharmAI — Order Confirmed
+
+Order ID  : #3
+Medicine  : ofloxacin
+Supplier  : Sharma Medical Wholesale
+Total     : ₹42500.00
+
+Purchase order PDF is ready.
+Download: GET /api/orders/download-pdf/3
+
+Mark as delivered when medicines arrive:
+PUT /api/orders/3/status → delivered
+------------------------------------------------------------
+[2026-05-25 12:10:57] [WHOLESALER_REPLIED]
+💊 PharmAI — Wholesaler Reply Received
+
+Medicine  : Paragreat 250mg Suspension
+Wholesaler: Sharma Medical Wholesale
+Status    : Reply received — order is ready
+
+Order ID  : #17
+Action    : Go to PharmAI dashboard → Order Medicine → Confirm Order
+
+Or confirm via API:
+POST /api/orders/confirm/17
+------------------------------------------------------------
+[2026-05-25 12:11:18] [ORDER_CONFIRMED]
+✅ PharmAI — Order Confirmed
+
+Order ID  : #4
+Medicine  : Paragreat 250mg Suspension
+Supplier  : Sharma Medical Wholesale
+Total     : ₹425.00
+
+Purchase order PDF is ready.
+Download: GET /api/orders/download-pdf/4
+
+Mark as delivered when medicines arrive:
+PUT /api/orders/4/status → delivered
+------------------------------------------------------------
+[2026-05-27 12:33:38] [WHOLESALER_REPLIED]
+💊 PharmAI — Wholesaler Reply Received
+
+Medicine  : Ofloxacin
+Wholesaler: Sharma Medical Wholesale
+Status    : Reply received — order is ready
+
+Order ID  : #18
+Action    : Go to PharmAI dashboard → Order Medicine → Confirm Order
+
+Or confirm via API:
+POST /api/orders/confirm/18
+------------------------------------------------------------
+[2026-05-27 12:34:17] [ORDER_CONFIRMED]
+✅ PharmAI — Order Confirmed
+
+Order ID  : #5
+Medicine  : Ofloxacin
+Supplier  : Sharma Medical Wholesale
+Total     : ₹4250.00
+
+Purchase order PDF is ready.
+Download: GET /api/orders/download-pdf/5
+
+Mark as delivered when medicines arrive:
+PUT /api/orders/5/status → delivered
+------------------------------------------------------------
+[2026-05-27 13:02:28] [WHOLESALER_REPLIED]
+💊 PharmAI — Wholesaler Reply Received
+
+Medicine  : ofloxaxin
+Wholesaler: Sharma Medical Wholesale
+Status    : Reply received — order is ready
+
+Order ID  : #19
+Action    : Go to PharmAI dashboard → Order Medicine → Confirm Order
+
+Or confirm via API:
+POST /api/orders/confirm/19
+------------------------------------------------------------
+[2026-05-27 13:02:52] [ORDER_CONFIRMED]
+✅ PharmAI — Order Confirmed
+
+Order ID  : #6
+Medicine  : ofloxaxin
+Supplier  : Sharma Medical Wholesale
+Total     : ₹425.00
+
+Purchase order PDF is ready.
+Download: GET /api/orders/download-pdf/6
+
+Mark as delivered when medicines arrive:
+PUT /api/orders/6/status → delivered
+------------------------------------------------------------
+[2026-05-28 09:03:57] [WHOLESALER_REPLIED]
+💊 PharmAI — Wholesaler Reply Received
+
+Medicine  : ofloxacin
+Wholesaler: Sharma Medical Wholesale
+Status    : Reply received — order is ready
+
+Order ID  : #20
+Action    : Go to PharmAI dashboard → Order Medicine → Confirm Order
+
+Or confirm via API:
+POST /api/orders/confirm/20
+------------------------------------------------------------
+[2026-05-29 10:16:00] [WHOLESALER_REPLIED]
+💊 PharmAI — Wholesaler Reply Received
+
+Medicine  : ofloxacin
+Wholesaler: City Medical Suppliers
+Status    : Reply received — order is ready
+
+Order ID  : #24
+Action    : Go to PharmAI dashboard → Order Medicine → Confirm Order
+
+Or confirm via API:
+POST /api/orders/confirm/24
+------------------------------------------------------------
+[2026-05-29 10:27:01] [WHOLESALER_REPLIED]
+💊 PharmAI — Wholesaler Reply Received
+
+Medicine  : ofloxacin
+Wholesaler: Sharma Medical Wholesale
+Status    : Reply received — order is ready
+
+Order ID  : #26
+Action    : Go to PharmAI dashboard → Order Medicine → Confirm Order
+
+Or confirm via API:
+POST /api/orders/confirm/26
+------------------------------------------------------------
+[2026-05-29 10:35:28] [WHOLESALER_REPLIED]
+💊 PharmAI — Wholesaler Reply Received
+
+Medicine  : ofloxacin
+Wholesaler: Sharma Medical Wholesale
+Status    : Reply received — order is ready
+
+Order ID  : #27
+Action    : Go to PharmAI dashboard → Order Medicine → Confirm Order
+
+Or confirm via API:
+POST /api/orders/confirm/27
+------------------------------------------------------------
+[2026-05-29 16:23:34] [WHOLESALER_REPLIED]
+💊 PharmAI — Wholesaler Reply Received
+
+Medicine  : Oflox 200 Tablet
+Wholesaler: Testing Wholesaler
+Status    : Reply received — order is ready
+
+Order ID  : #30
+Action    : Go to PharmAI dashboard → Order Medicine → Confirm Order
+
+Or confirm via API:
+POST /api/orders/confirm/30
+------------------------------------------------------------
+[2026-05-29 16:23:58] [ORDER_CONFIRMED]
+✅ PharmAI — Order Confirmed
+
+Order ID  : #7
+Medicine  : Oflox 200 Tablet
+Supplier  : Testing Wholesaler
+Total     : ₹5000000.00
+
+Purchase order PDF is ready.
+Download: GET /api/orders/download-pdf/7
+
+Mark as delivered when medicines arrive:
+PUT /api/orders/7/status → delivered
+------------------------------------------------------------
