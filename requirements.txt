@@ -1,0 +1,35 @@
+# ── Core ──────────────────────────────────────────────────────
+fastapi
+uvicorn[standard]
+
+# ── Data pipeline (M1 — used by clean_data.py + ingest scripts) ──
+pandas
+chromadb
+sentence-transformers
+
+# ── AI / LLM ──────────────────────────────────────────────────
+langchain
+langgraph
+langchain-google-genai
+google-generativeai
+
+# ── Database ──────────────────────────────────────────────────
+# sqlite3 is built into Python — no install needed
+
+# ── OCR (M6) ──────────────────────────────────────────────────
+pytesseract
+Pillow
+
+# ── PDF generation (M5) ───────────────────────────────────────
+reportlab
+
+# ── Frontend (M7) ─────────────────────────────────────────────
+streamlit
+
+# ── Notifications (M8) ────────────────────────────────────────
+twilio
+
+# ── Utilities ─────────────────────────────────────────────────
+pydantic
+python-dotenv
+requests
