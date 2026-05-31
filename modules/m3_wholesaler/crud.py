@@ -200,6 +200,54 @@ def delete_wholesaler(wholesaler_id: int) -> bool:
     conn.close()
     return deleted
 
+"""
+Paste this function into modules/m3_wholesaler/crud.py
+at the bottom of the file, after delete_wholesaler.
+"""
+
+def update_wholesaler(wholesaler_id: int, data: dict) -> bool:
+    """
+    Update wholesaler details in place.
+    Updates name, address, whatsapp, email and company list.
+    Does NOT delete the wholesaler — just updates existing records.
+    Only the company list is re-inserted (safe — no FK constraints on it).
+    """
+    conn = _get_conn()
+    cur  = conn.cursor()
+
+    # Update main wholesaler row
+    cur.execute(
+        """
+        UPDATE wholesalers
+        SET name=?, address=?, whatsapp_number=?, email=?
+        WHERE id=?
+        """,
+        (
+            data.get("name"),
+            data.get("address", ""),
+            data.get("whatsapp_number"),
+            data.get("email", ""),
+            wholesaler_id,
+        )
+    )
+
+    # Replace company list only (no FK constraints here so safe to delete+insert)
+    cur.execute(
+        "DELETE FROM wholesaler_companies WHERE wholesaler_id=?",
+        (wholesaler_id,)
+    )
+    for company in data.get("companies", []):
+        company = company.strip()
+        if company:
+            cur.execute(
+                "INSERT INTO wholesaler_companies (wholesaler_id, company_name) VALUES (?,?)",
+                (wholesaler_id, company)
+            )
+
+    conn.commit()
+    conn.close()
+    return True
+
 
 # ─────────────────────────────────────────────────────────────
 # SIMULATOR — save a reply (YOU call this via the API)
