@@ -1,104 +1,113 @@
 """
 api/routers/wholesalers.py
-============================
-FastAPI router for the Wholesaler Mapping module (M3).
-
-Endpoints:
-  POST   /api/wholesalers/add                       → add a wholesaler
-  GET    /api/wholesalers/all                       → list all wholesalers
-  GET    /api/wholesalers/by-company?company=Cipla  → wholesalers by manufacturer
-  GET    /api/wholesalers/for-medicine?name=Dolo    → full pipeline (M1 + M3)
-  GET    /api/wholesalers/{id}                      → single wholesaler
-  DELETE /api/wholesalers/{id}                      → remove wholesaler
-
-Mounted in api/main.py under prefix /api/wholesalers
+REPLACE your existing wholesalers.py with this file.
+Adds PUT /api/wholesalers/update/{id} for React frontend.
 """
 
 from fastapi import APIRouter, HTTPException, Query
 from modules.m3_wholesaler.crud import (
-    add_wholesaler,
-    get_all_wholesalers,
-    get_wholesaler_by_id,
-    get_wholesalers_by_company,
-    delete_wholesaler,
+    add_wholesaler, get_all_wholesalers, get_wholesaler_by_id,
+    get_wholesalers_by_company, delete_wholesaler,
 )
 from modules.m3_wholesaler.mapper import get_wholesalers_for_medicine
 from modules.m3_wholesaler.models import (
-    WholesalerAddRequest,
-    WholesalerResult,
-    WholesalerListResponse,
-    MedicineWholesalerResponse,
+    WholesalerAddRequest, WholesalerResult,
+    WholesalerListResponse, MedicineWholesalerResponse,
 )
+from pydantic import BaseModel
+import sqlite3, os
 
 router = APIRouter(prefix="/api/wholesalers", tags=["Wholesaler Mapping"])
 
 
+class WholesalerUpdateRequest(BaseModel):
+    name:            str
+    address:         str = ""
+    whatsapp_number: str
+    email:           str = ""
+    companies:       list[str]
+
+
 @router.post("/add", response_model=WholesalerResult, status_code=201)
 def add(data: WholesalerAddRequest):
-    """
-    Add a new wholesaler with their company list.
-    Company names must match manufacturer names in the medicine database.
-    Tip: Check data/processed/manufacturer_list.txt for exact names.
-    """
     return add_wholesaler(data)
 
 
 @router.get("/all", response_model=WholesalerListResponse)
 def list_all():
-    """List all wholesalers. Used by M7 dashboard wholesaler page."""
     return get_all_wholesalers()
 
 
 @router.get("/by-company", response_model=list[WholesalerResult])
-def by_company(
-    company: str = Query(..., description="Manufacturer name (partial match works)")
-):
-    """
-    Find wholesalers stocking a specific manufacturer.
-    Partial, case-insensitive — 'Micro Labs' matches 'Micro Labs Ltd'.
-
-    Examples:
-      /api/wholesalers/by-company?company=Micro+Labs
-      /api/wholesalers/by-company?company=Cipla
-    """
+def by_company(company: str = Query(...)):
     results = get_wholesalers_by_company(company)
     if not results:
-        raise HTTPException(
-            status_code=404,
-            detail=f"No active wholesalers found for manufacturer '{company}'."
-        )
+        raise HTTPException(status_code=404,
+            detail=f"No wholesalers found for '{company}'.")
     return results
 
 
 @router.get("/for-medicine", response_model=MedicineWholesalerResponse)
-def for_medicine(
-    name: str = Query(..., description="Medicine name, salt, or partial name")
-):
-    """
-    Full pipeline: medicine name → manufacturer (M1 AI search) → wholesalers.
-    This is what M7 dashboard 'Find Wholesalers' button calls.
-    M4 agent also calls this internally.
-
-    Examples:
-      /api/wholesalers/for-medicine?name=Azithral+500
-      /api/wholesalers/for-medicine?name=azithromycin
-    """
+def for_medicine(name: str = Query(...)):
     return get_wholesalers_for_medicine(name)
+
+
+@router.put("/update/{wholesaler_id}")
+def update(wholesaler_id: int, data: WholesalerUpdateRequest):
+    """Update wholesaler in place — no delete/re-add needed."""
+    db_path = os.getenv("DATABASE_PATH", "database/inventory.db")
+    conn    = sqlite3.connect(db_path)
+    cur     = conn.cursor()
+
+    cur.execute("SELECT id FROM wholesalers WHERE id=?", (wholesaler_id,))
+    if not cur.fetchone():
+        conn.close()
+        raise HTTPException(status_code=404,
+            detail=f"Wholesaler {wholesaler_id} not found")
+
+    cur.execute(
+        "UPDATE wholesalers SET name=?, address=?, whatsapp_number=?, email=? WHERE id=?",
+        (data.name, data.address, data.whatsapp_number, data.email, wholesaler_id)
+    )
+    cur.execute(
+        "DELETE FROM wholesaler_companies WHERE wholesaler_id=?",
+        (wholesaler_id,)
+    )
+    for company in data.companies:
+        company = company.strip()
+        if company:
+            cur.execute(
+                "INSERT INTO wholesaler_companies (wholesaler_id, company_name) VALUES (?,?)",
+                (wholesaler_id, company)
+            )
+
+    conn.commit()
+    conn.close()
+    return {"updated": True, "wholesaler_id": wholesaler_id, "name": data.name}
 
 
 @router.get("/{wholesaler_id}", response_model=WholesalerResult)
 def get_one(wholesaler_id: int):
-    """Get a single wholesaler by their database ID."""
     w = get_wholesaler_by_id(wholesaler_id)
     if not w:
-        raise HTTPException(status_code=404, detail=f"Wholesaler id={wholesaler_id} not found")
+        raise HTTPException(status_code=404,
+            detail=f"Wholesaler {wholesaler_id} not found")
     return w
 
 
 @router.delete("/{wholesaler_id}")
 def delete(wholesaler_id: int):
-    """Remove a wholesaler from the system."""
-    deleted = delete_wholesaler(wholesaler_id)
+    """Delete wholesaler — removes related records first to avoid FK errors."""
+    db_path = os.getenv("DATABASE_PATH", "database/inventory.db")
+    conn    = sqlite3.connect(db_path)
+    cur     = conn.cursor()
+    cur.execute("DELETE FROM wholesaler_companies WHERE wholesaler_id=?", (wholesaler_id,))
+    cur.execute("DELETE FROM wholesaler_replies WHERE wholesaler_id=?",   (wholesaler_id,))
+    cur.execute("DELETE FROM wholesalers WHERE id=?",                      (wholesaler_id,))
+    deleted = cur.rowcount > 0
+    conn.commit()
+    conn.close()
     if not deleted:
-        raise HTTPException(status_code=404, detail=f"Wholesaler id={wholesaler_id} not found")
+        raise HTTPException(status_code=404,
+            detail=f"Wholesaler {wholesaler_id} not found")
     return {"deleted": True, "wholesaler_id": wholesaler_id}

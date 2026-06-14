@@ -1,0 +1,106 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    @apply bg-surface-950 text-slate-100 font-sans;
+    margin: 0;
+    padding: 0;
+  }
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-surface-900;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-surface-800 rounded-full;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-surface-900 border border-surface-800 rounded-xl p-4;
+  }
+  .btn-primary {
+    @apply bg-primary-500 hover:bg-primary-600 text-white font-medium
+           px-4 py-2 rounded-lg transition-all duration-150 
+           disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+  .btn-secondary {
+    @apply bg-surface-800 hover:bg-surface-700 text-slate-200 font-medium
+           px-4 py-2 rounded-lg border border-surface-700 transition-all duration-150;
+  }
+  .btn-danger {
+    @apply bg-red-500/10 hover:bg-red-500/20 text-red-400 font-medium
+           px-4 py-2 rounded-lg border border-red-500/20 transition-all duration-150;
+  }
+  .input {
+    @apply bg-surface-800 border border-surface-700 text-slate-100
+           rounded-lg px-3 py-2 w-full text-sm outline-none
+           focus:border-primary-500 focus:ring-1 focus:ring-primary-500
+           placeholder:text-slate-500 transition-all duration-150;
+  }
+  .label {
+    @apply text-xs font-medium text-slate-400 mb-1 block;
+  }
+  .badge-green {
+    @apply bg-emerald-500/10 text-emerald-400 border border-emerald-500/20
+           text-xs font-medium px-2 py-0.5 rounded-full;
+  }
+  .badge-red {
+    @apply bg-red-500/10 text-red-400 border border-red-500/20
+           text-xs font-medium px-2 py-0.5 rounded-full;
+  }
+  .badge-amber {
+    @apply bg-amber-500/10 text-amber-400 border border-amber-500/20
+           text-xs font-medium px-2 py-0.5 rounded-full;
+  }
+  .badge-blue {
+    @apply bg-primary-500/10 text-primary-500 border border-primary-500/20
+           text-xs font-medium px-2 py-0.5 rounded-full;
+  }
+  .badge-gray {
+    @apply bg-surface-800 text-slate-400 border border-surface-700
+           text-xs font-medium px-2 py-0.5 rounded-full;
+  }
+}
+
+/* Fade in animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-in {
+  animation: fadeIn 0.25s ease forwards;
+}
+
+/* Pulse loader */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+.pulse {
+  animation: pulse 1.5s ease infinite;
+}
+
+/* Modal overlay */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-box {
+  @apply bg-surface-900 border border-surface-700 rounded-2xl p-6 w-full max-w-md;
+  animation: fadeIn 0.2s ease forwards;
+}
