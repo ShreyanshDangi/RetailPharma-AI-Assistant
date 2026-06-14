@@ -2,13 +2,79 @@ import { useState, useRef, useEffect } from 'react'
 import { FileText, Upload, CheckCircle, XCircle, Clock, Search } from 'lucide-react'
 import {
   uploadPrescription, startOrder, getPrescriptions,
-  getAgentStatus, getWholesalers, postSimulatorReply,
+  getAgentStatus, postSimulatorReply,
   getWholesalersByMed, searchMedicines, formatINR
 } from '../api'
 import toast from 'react-hot-toast'
 
+// ── Similar medicines — shown only when no wholesaler found ───
+function SimilarMedicines({ medicineName, onOrder }) {
+  const [similar,  setSimilar]  = useState([])
+  const [loading,  setLoading]  = useState(false)
+  const [searched, setSearched] = useState(false)
+
+  const handleSearch = async () => {
+    setLoading(true)
+    try {
+      const r = await searchMedicines(medicineName, 6)
+      const results = (r.data.results || []).filter(
+        m => m.brand_name.toLowerCase() !== medicineName.toLowerCase()
+      )
+      setSimilar(results)
+      setSearched(true)
+    } catch {
+      toast.error('Could not search similar medicines')
+    } finally { setLoading(false) }
+  }
+
+  // Auto-search when component mounts
+  useEffect(() => { handleSearch() }, [])
+
+  if (loading) return (
+    <div className="mt-2 p-2 bg-slate-800/50 rounded-lg border border-slate-700">
+      <p className="text-xs text-slate-400 pulse">🔍 Finding similar medicines...</p>
+    </div>
+  )
+
+  if (searched && similar.length === 0) return (
+    <div className="mt-2 p-2 bg-slate-800/50 rounded-lg border border-slate-700">
+      <p className="text-xs text-slate-500">No similar medicines found in database.</p>
+    </div>
+  )
+
+  if (!searched) return null
+
+  return (
+    <div className="mt-2 p-2 bg-slate-800/50 rounded-lg border border-amber-500/20">
+      <p className="text-xs text-amber-400 font-medium mb-2">
+        🔄 No wholesaler found. Try ordering a similar medicine instead:
+      </p>
+      <div className="space-y-1">
+        {similar.slice(0, 4).map((med, i) => (
+          <div key={i}
+            className="flex items-center justify-between py-1.5 px-2
+                       rounded bg-slate-900 border border-slate-700">
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-medium text-white">{med.brand_name}</p>
+              <p className="text-xs text-slate-500">
+                {med.manufacturer} · {med.salt_composition?.slice(0, 35)}
+              </p>
+            </div>
+            <button
+              onClick={() => onOrder(med.brand_name)}
+              className="btn-primary text-xs py-1 px-2 ml-2 shrink-0"
+            >
+              Order This
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 // ── Mini agent tracker ────────────────────────────────────────
-function AgentTracker({ session, medicineName, quantity }) {
+function AgentTracker({ session, medicineName, quantity, onNoWholesaler, onOrderSimilar }) {
   const [status,    setStatus]    = useState(null)
   const [selW,      setSelW]      = useState(null)
   const [available, setAvailable] = useState(true)
@@ -17,7 +83,6 @@ function AgentTracker({ session, medicineName, quantity }) {
   const [sending,   setSending]   = useState(false)
   const [confirmed, setConfirmed] = useState(null)
   const [showForm,  setShowForm]  = useState(false)
-  // Wholesalers that were actually contacted by the agent
   const [contacted, setContacted] = useState([])
   const pollRef = useRef(null)
 
@@ -29,20 +94,21 @@ function AgentTracker({ session, medicineName, quantity }) {
         const d = r.data
         setStatus(d)
 
-        // Get the actual wholesaler(s) contacted from M3
+        // Fetch contacted wholesalers once we know the manufacturer
         if (d.manufacturer && contacted.length === 0) {
           try {
             const wr = await getWholesalersByMed(medicineName)
-            setContacted(wr.data.wholesalers || [])
-            if (wr.data.wholesalers?.length > 0) {
-              setSelW(wr.data.wholesalers[0])
-            }
+            const list = wr.data.wholesalers || []
+            setContacted(list)
+            if (list.length > 0) setSelW(list[0])
           } catch {}
         }
 
         const s = d.status
         if (['order_ready','in_stock','no_wholesalers','timed_out','error'].includes(s)) {
           clearInterval(pollRef.current)
+          // Notify parent when no wholesaler found
+          if (s === 'no_wholesalers') onNoWholesaler?.()
         }
       } catch {}
     }
@@ -114,13 +180,13 @@ function AgentTracker({ session, medicineName, quantity }) {
   return (
     <div className="mt-2 p-3 bg-slate-800/50 rounded-lg border border-slate-700 text-xs">
 
-      {/* Header: which wholesaler was contacted */}
+      {/* Manufacturer + wholesaler contacted */}
       {mfr && (
         <p className="text-slate-500 mb-1">
           🏭 <span className="text-slate-400">{mfr}</span>
           {contacted.length > 0 && (
-            <span className="text-slate-500">
-              {' '}· Contacted: <span className="text-indigo-400 font-medium">
+            <span> · Contacted:{' '}
+              <span className="text-indigo-400 font-medium">
                 {contacted.map(w => w.name).join(', ')}
               </span>
             </span>
@@ -135,6 +201,7 @@ function AgentTracker({ session, medicineName, quantity }) {
              target="_blank" rel="noreferrer"
              className="text-indigo-400 hover:underline">📄 Download PDF</a>
         </div>
+
       ) : agentStatus === 'order_ready' ? (
         <div className="space-y-2">
           <p className="text-emerald-400">
@@ -144,12 +211,31 @@ function AgentTracker({ session, medicineName, quantity }) {
             ✅ Confirm Order
           </button>
         </div>
+
       ) : agentStatus === 'no_wholesalers' ? (
-        <p className="text-red-400">❌ No wholesalers found for {mfr}</p>
+        <div>
+          <p className="text-red-400 mb-2">
+            ❌ No wholesalers found for <strong>{mfr}</strong>
+          </p>
+          {/* Similar medicines shown HERE — after failure */}
+          <SimilarMedicines
+            medicineName={medicineName}
+            onOrder={onOrderSimilar}
+          />
+        </div>
+
       ) : agentStatus === 'in_stock' ? (
         <p className="text-emerald-400">✅ Already in stock</p>
+
       ) : agentStatus === 'timed_out' ? (
-        <p className="text-amber-400">⏰ No reply in 10 minutes</p>
+        <div>
+          <p className="text-amber-400 mb-2">⏰ No reply in 10 minutes</p>
+          <SimilarMedicines
+            medicineName={medicineName}
+            onOrder={onOrderSimilar}
+          />
+        </div>
+
       ) : isRunning ? (
         <div>
           <p className="text-slate-400 pulse mb-2">
@@ -167,7 +253,6 @@ function AgentTracker({ session, medicineName, quantity }) {
 
           {isWaiting && showForm && (
             <div className="space-y-2 mt-2 p-2 bg-slate-900 rounded-lg border border-slate-700">
-              {/* Show which wholesaler is replying */}
               <div>
                 <label className="label">Replying as wholesaler</label>
                 <select className="input text-xs py-1"
@@ -183,24 +268,20 @@ function AgentTracker({ session, medicineName, quantity }) {
                   </p>
                 )}
               </div>
-
               <div className="flex gap-2">
                 <button onClick={() => setAvailable(true)}
                   className={`flex-1 py-1 rounded text-xs font-medium border transition-all
-                    ${available
-                      ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                      : 'bg-slate-800 text-slate-400 border-slate-700'}`}>
+                    ${available ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                                : 'bg-slate-800 text-slate-400 border-slate-700'}`}>
                   Yes ✅
                 </button>
                 <button onClick={() => setAvailable(false)}
                   className={`flex-1 py-1 rounded text-xs font-medium border transition-all
-                    ${!available
-                      ? 'bg-red-500/15 text-red-400 border-red-500/30'
-                      : 'bg-slate-800 text-slate-400 border-slate-700'}`}>
+                    ${!available ? 'bg-red-500/15 text-red-400 border-red-500/30'
+                                 : 'bg-slate-800 text-slate-400 border-slate-700'}`}>
                   No ❌
                 </button>
               </div>
-
               {available && (
                 <div>
                   <label className="label">Price per unit (₹)</label>
@@ -208,7 +289,6 @@ function AgentTracker({ session, medicineName, quantity }) {
                     value={price} onChange={e => setPrice(+e.target.value)} />
                 </div>
               )}
-
               <div className="flex gap-2">
                 <button onClick={handleSend} disabled={sending || reqId === 0}
                   className="btn-primary text-xs py-1 px-3">
@@ -227,69 +307,6 @@ function AgentTracker({ session, medicineName, quantity }) {
   )
 }
 
-// ── Similar medicines panel ───────────────────────────────────
-function SimilarMedicines({ medicineName, onOrder }) {
-  const [similar,  setSimilar]  = useState([])
-  const [loading,  setLoading]  = useState(false)
-  const [searched, setSearched] = useState(false)
-
-  const handleSearch = async () => {
-    setLoading(true)
-    try {
-      const r = await searchMedicines(medicineName, 5)
-      // Filter out exact match
-      const results = (r.data.results || []).filter(
-        m => m.brand_name.toLowerCase() !== medicineName.toLowerCase()
-      )
-      setSimilar(results)
-      setSearched(true)
-    } catch {
-      toast.error('Could not search similar medicines')
-    } finally { setLoading(false) }
-  }
-
-  if (!searched) {
-    return (
-      <button onClick={handleSearch} disabled={loading}
-        className="mt-2 text-xs text-indigo-400 hover:text-indigo-300
-                   flex items-center gap-1 transition-colors">
-        <Search className="w-3 h-3" />
-        {loading ? 'Searching...' : 'Find similar medicines from other companies'}
-      </button>
-    )
-  }
-
-  if (similar.length === 0) {
-    return <p className="mt-2 text-xs text-slate-500">No similar medicines found.</p>
-  }
-
-  return (
-    <div className="mt-2 p-2 bg-slate-800/50 rounded-lg border border-slate-700">
-      <p className="text-xs text-slate-400 font-medium mb-2">
-        🔄 Similar medicines (same salt, different brand/company):
-      </p>
-      <div className="space-y-1">
-        {similar.map((med, i) => (
-          <div key={i}
-            className="flex items-center justify-between py-1.5 px-2
-                       rounded bg-slate-900 border border-slate-700">
-            <div className="flex-1 min-w-0">
-              <p className="text-xs font-medium text-white">{med.brand_name}</p>
-              <p className="text-xs text-slate-500">
-                {med.manufacturer} · {med.salt_composition?.slice(0, 40)}
-              </p>
-            </div>
-            <button onClick={() => onOrder(med.brand_name)}
-              className="btn-primary text-xs py-1 px-2 ml-2 shrink-0">
-              Order This
-            </button>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
 // ── Main page ─────────────────────────────────────────────────
 export default function Prescription() {
   const [file,       setFile]       = useState(null)
@@ -304,9 +321,7 @@ export default function Prescription() {
 
   const handleFile = (f) => {
     if (!f) return
-    setFile(f)
-    setResult(null)
-    setSessions({})
+    setFile(f); setResult(null); setSessions({})
     const reader = new FileReader()
     reader.onload = e => setPreview(e.target.result)
     reader.readAsDataURL(f)
@@ -319,9 +334,7 @@ export default function Prescription() {
 
   const handleUpload = async () => {
     if (!file) { toast.error('Select a prescription image first'); return }
-    setProcessing(true)
-    setResult(null)
-    setSessions({})
+    setProcessing(true); setResult(null); setSessions({})
     try {
       const fd = new FormData()
       fd.append('file', file)
@@ -353,8 +366,7 @@ export default function Prescription() {
 
   const handleReset = () => {
     setFile(null); setPreview(null)
-    setResult(null); setSessions({})
-    setCustomer('')
+    setResult(null); setSessions({}); setCustomer('')
   }
 
   const loadHistory = async () => {
@@ -416,8 +428,7 @@ export default function Prescription() {
               className="btn-primary flex items-center gap-2">
               {processing
                 ? <><span className="pulse">⏳</span> Processing...</>
-                : <><FileText className="w-4 h-4" /> Read Prescription</>
-              }
+                : <><FileText className="w-4 h-4" /> Read Prescription</>}
             </button>
             {file && (
               <button onClick={handleReset} className="btn-secondary">Clear</button>
@@ -473,29 +484,24 @@ export default function Prescription() {
                   )}
                 </div>
 
-                {/* Agent tracker — shows which wholesaler + reply form */}
+                {/* Agent tracker — similar medicines shown ONLY on no_wholesalers/timed_out */}
                 {sessions[med.medicine_name] && (
                   <AgentTracker
                     session={sessions[med.medicine_name]}
                     medicineName={med.medicine_name}
                     quantity={5}
-                  />
-                )}
-
-                {/* Similar medicines — shown for out-of-stock when not yet ordering */}
-                {!med.in_stock && !sessions[med.medicine_name] && (
-                  <SimilarMedicines
-                    medicineName={med.medicine_name}
-                    onOrder={handleOrderOne}
+                    onOrderSimilar={handleOrderOne}
                   />
                 )}
               </div>
             ))}
           </div>
 
+          {/* Order All Missing — only before any ordering starts */}
           {outOfStock.length > 0 && !anyOrdering && (
             <div className="flex gap-2 mb-4">
-              <button onClick={handleOrderAll} className="btn-primary flex items-center gap-2">
+              <button onClick={handleOrderAll}
+                className="btn-primary flex items-center gap-2">
                 🚀 Order All Missing ({outOfStock.length})
               </button>
               <button onClick={handleReset} className="btn-secondary">
@@ -508,7 +514,7 @@ export default function Prescription() {
             <div className="p-3 rounded-lg bg-indigo-500/10 border border-indigo-500/20
                             text-indigo-400 text-sm mb-4">
               🤖 Agents running. Reply to each wholesaler using the panels above.
-              Go to <strong>Order History</strong> to see confirmed orders.
+              If no wholesaler is found, similar medicines will appear automatically.
             </div>
           )}
 
@@ -520,7 +526,6 @@ export default function Prescription() {
         </div>
       )}
 
-      {/* History */}
       <div className="mt-8">
         <button onClick={loadHistory}
           className="text-sm text-slate-400 hover:text-slate-200 mb-3 transition-colors">
