@@ -106,8 +106,8 @@ export default function SearchMedicine() {
 
   return (
     <div className="fade-in">
-      <h1 className="text-2xl font-bold text-white mb-1">🔍 Search Medicine</h1>
-      <p className="text-sm text-slate-400 mb-6">
+      <h1 className="text-2xl font-bold text-slate-800 mb-1">🔍 Search Medicine</h1>
+      <p className="text-sm text-slate-500 mb-6">
         Search by brand name, salt composition, manufacturer, or use case.
         Medicines from your inventory appear first.
       </p>
@@ -143,7 +143,7 @@ export default function SearchMedicine() {
           </div>
           <div className="card text-center py-12">
             <Search className="w-10 h-10 text-slate-600 mx-auto mb-3" />
-            <p className="text-slate-400 text-sm">
+            <p className="text-slate-500 text-sm">
               Search across your inventory and 11,498 medicines
             </p>
           </div>
@@ -155,9 +155,9 @@ export default function SearchMedicine() {
         <div className="space-y-3">
           {[1,2,3].map(i => (
             <div key={i} className="card animate-pulse">
-              <div className="h-4 bg-slate-800 rounded w-1/3 mb-2" />
-              <div className="h-3 bg-slate-800 rounded w-1/2 mb-2" />
-              <div className="h-3 bg-slate-800 rounded w-1/4" />
+              <div className="h-4 bg-slate-100 rounded w-1/3 mb-2" />
+              <div className="h-3 bg-slate-100 rounded w-1/2 mb-2" />
+              <div className="h-3 bg-slate-100 rounded w-1/4" />
             </div>
           ))}
         </div>
@@ -182,27 +182,27 @@ export default function SearchMedicine() {
 
               return (
                 <div key={med.medicine_id}
-                  className={`card hover:border-slate-700 transition-colors
+                  className={`card hover:border-slate-200 transition-colors
                     ${isInv ? 'border-emerald-500/20 bg-emerald-500/3' : ''}`}>
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap mb-1">
-                        <h3 className="font-semibold text-white text-sm">
+                        <h3 className="font-semibold text-slate-800 text-sm">
                           {med.brand_name}
                         </h3>
                         {isInv ? (
                           <span className="badge-green text-xs">📦 Your Inventory</span>
                         ) : (
-                          <span className="text-xs text-slate-500 font-mono">
+                          <span className="text-xs text-slate-400 font-mono">
                             {med.similarity_score?.toFixed(1)}% match
                           </span>
                         )}
                       </div>
 
-                      <p className="text-xs text-slate-400 mb-1">
+                      <p className="text-xs text-slate-500 mb-1">
                         💊 {med.salt_composition || '—'}
                       </p>
-                      <p className="text-xs text-slate-400 mb-2">
+                      <p className="text-xs text-slate-500 mb-2">
                         🏭 {med.manufacturer || '—'}
                       </p>
 
@@ -260,8 +260,8 @@ export default function SearchMedicine() {
 
                   {/* Uses expander */}
                   {isOpen && !isInv && (
-                    <div className="mt-3 pt-3 border-t border-slate-800
-                                    text-xs text-slate-400 leading-relaxed fade-in">
+                    <div className="mt-3 pt-3 border-t border-slate-200
+                                    text-xs text-slate-500 leading-relaxed fade-in">
                       <span className="text-slate-500 font-medium">Uses: </span>
                       {med.uses || 'No information available.'}
                     </div>

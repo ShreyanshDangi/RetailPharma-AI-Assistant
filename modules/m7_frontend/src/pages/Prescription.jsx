@@ -64,7 +64,7 @@ function ReplyForm({ session, medicineName, quantity, contacted, onClose }) {
   }
 
   return (
-    <div className="space-y-2 mt-2 p-2 bg-slate-900 rounded-lg border border-slate-700">
+    <div className="space-y-2 mt-2 p-2 bg-white rounded-lg border border-slate-200">
       {contacted.length > 0 && (
         <div>
           <label className="label">Replying as wholesaler</label>
@@ -86,13 +86,13 @@ function ReplyForm({ session, medicineName, quantity, contacted, onClose }) {
         <button onClick={() => setAvailable(true)}
           className={`flex-1 py-1 rounded text-xs font-medium border transition-all
             ${available ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                        : 'bg-slate-800 text-slate-400 border-slate-700'}`}>
+                        : 'bg-slate-100 text-slate-500 border-slate-200'}`}>
           Yes ✅
         </button>
         <button onClick={() => setAvailable(false)}
           className={`flex-1 py-1 rounded text-xs font-medium border transition-all
             ${!available ? 'bg-red-500/15 text-red-400 border-red-500/30'
-                         : 'bg-slate-800 text-slate-400 border-slate-700'}`}>
+                         : 'bg-slate-100 text-slate-500 border-slate-200'}`}>
           No ❌
         </button>
       </div>
@@ -163,9 +163,9 @@ function SingleAgentStatus({ session, medicineName, quantity }) {
   const mfr      = status?.manufacturer || ''
 
   return (
-    <div className="mt-1 p-2 bg-slate-900/60 rounded-lg border border-slate-700 text-xs">
+    <div className="mt-1 p-2 bg-white/60 rounded-lg border border-slate-200 text-xs">
       <p className="text-slate-500 mb-1">
-        🏭 <span className="text-slate-400">{mfr || '...'}</span>
+        🏭 <span className="text-slate-500">{mfr || '...'}</span>
         {contacted.length > 0 && (
           <span> · <span className="text-indigo-400">{contacted.map(w=>w.name).join(', ')}</span></span>
         )}
@@ -196,7 +196,7 @@ function SingleAgentStatus({ session, medicineName, quantity }) {
         <p className="text-amber-400">⏰ No reply in 10 minutes</p>
       ) : isRun ? (
         <div>
-          <p className="text-slate-400 pulse mb-1">
+          <p className="text-slate-500 pulse mb-1">
             {s === 'pending'        && '🔍 Checking stock...'}
             {s === 'requests_sent'  && `📤 Waiting reply from ${contacted.map(w=>w.name).join(', ') || 'wholesaler'}... (Poll #${polls})`}
             {s === 'reply_received' && '📩 Parsing reply...'}
@@ -244,8 +244,8 @@ function SimilarMedicines({ medicineName, allSessions, onOrder }) {
   }, [medicineName])
 
   if (loading) return (
-    <div className="mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700">
-      <p className="text-xs text-slate-400 pulse">🔍 Finding similar medicines...</p>
+    <div className="mt-2 p-2 rounded-lg bg-white border border-slate-200">
+      <p className="text-xs text-slate-500 pulse">🔍 Finding similar medicines...</p>
     </div>
   )
 
@@ -261,10 +261,10 @@ function SimilarMedicines({ medicineName, allSessions, onOrder }) {
           {similar.map((med, i) => {
             const sid = allSessions[med.brand_name]
             return (
-              <div key={i} className="p-2 rounded bg-slate-900 border border-slate-700">
+              <div key={i} className="p-2 rounded bg-white border border-slate-200">
                 <div className="flex items-center justify-between mb-1">
                   <div className="flex-1 min-w-0 mr-2">
-                    <p className="text-xs font-medium text-white truncate">{med.brand_name}</p>
+                    <p className="text-xs font-medium text-slate-800 truncate">{med.brand_name}</p>
                     <p className="text-xs text-slate-500 truncate">🏭 {med.manufacturer}</p>
                     <p className="text-xs text-slate-600 truncate">
                       💊 {med.salt_composition?.slice(0, 40)}
@@ -349,10 +349,10 @@ function AgentTracker({ session, medicineName, quantity, allSessions, onOrderSim
   const mfr    = status?.manufacturer || ''
 
   return (
-    <div className="mt-2 p-3 bg-slate-800/50 rounded-lg border border-slate-700 text-xs">
+    <div className="mt-2 p-3 bg-slate-100/50 rounded-lg border border-slate-200 text-xs">
       {mfr && (
         <p className="text-slate-500 mb-2">
-          🏭 <span className="text-slate-400">{mfr}</span>
+          🏭 <span className="text-slate-500">{mfr}</span>
           {contacted.length > 0 && (
             <span> · Contacted:{' '}
               <span className="text-indigo-400 font-medium">
@@ -402,7 +402,7 @@ function AgentTracker({ session, medicineName, quantity, allSessions, onOrderSim
         </div>
       ) : isRun ? (
         <div>
-          <p className="text-slate-400 pulse mb-2">
+          <p className="text-slate-500 pulse mb-2">
             {s === 'pending'        && '🔍 Checking stock...'}
             {s === 'requests_sent'  && `📤 Waiting for reply from ${contacted.map(w=>w.name).join(', ') || 'wholesaler'}... (Poll #${polls})`}
             {s === 'reply_received' && '📩 Parsing reply...'}
@@ -509,8 +509,8 @@ export default function Prescription() {
 
   return (
     <div className="fade-in">
-      <h1 className="text-2xl font-bold text-white mb-1">📋 Prescription Reader</h1>
-      <p className="text-sm text-slate-400 mb-6">
+      <h1 className="text-2xl font-bold text-slate-800 mb-1">📋 Prescription Reader</h1>
+      <p className="text-sm text-slate-500 mb-6">
         Upload a prescription — AI reads it and checks your stock automatically
       </p>
 
@@ -520,7 +520,7 @@ export default function Prescription() {
             className={`border-2 border-dashed rounded-xl p-10 text-center cursor-pointer
                         transition-colors mb-4
                         ${file ? 'border-indigo-500/50 bg-indigo-500/5'
-                               : 'border-slate-700 hover:border-slate-600'}`}
+                               : 'border-slate-200 hover:border-slate-600'}`}
             onDrop={handleDrop}
             onDragOver={e => e.preventDefault()}
             onClick={() => fileRef.current?.click()}
@@ -533,12 +533,12 @@ export default function Prescription() {
             ) : (
               <>
                 <Upload className="w-10 h-10 text-slate-500 mx-auto mb-3" />
-                <p className="text-slate-400 text-sm font-medium mb-1">Click or drag to upload</p>
+                <p className="text-slate-500 text-sm font-medium mb-1">Click or drag to upload</p>
                 <p className="text-xs text-slate-500">JPG, PNG supported</p>
               </>
             )}
           </div>
-          {file && <p className="text-xs text-slate-400 mb-4 text-center">📎 {file.name}</p>}
+          {file && <p className="text-xs text-slate-500 mb-4 text-center">📎 {file.name}</p>}
           <div className="mb-4">
             <label className="label">Customer Name (optional)</label>
             <input className="input" placeholder="e.g. Rahul Sharma"
@@ -560,16 +560,16 @@ export default function Prescription() {
         <div className="fade-in">
           <div className="grid grid-cols-3 gap-3 mb-4">
             <div className="card text-center">
-              <p className="text-2xl font-bold text-white">{result.total_medicines}</p>
-              <p className="text-xs text-slate-400">Found</p>
+              <p className="text-2xl font-bold text-slate-800">{result.total_medicines}</p>
+              <p className="text-xs text-slate-500">Found</p>
             </div>
             <div className="card text-center">
               <p className="text-2xl font-bold text-emerald-400">{result.in_stock_count}</p>
-              <p className="text-xs text-slate-400">In Stock</p>
+              <p className="text-xs text-slate-500">In Stock</p>
             </div>
             <div className="card text-center">
               <p className="text-2xl font-bold text-red-400">{result.out_of_stock_count}</p>
-              <p className="text-xs text-slate-400">Need to Order</p>
+              <p className="text-xs text-slate-500">Need to Order</p>
             </div>
           </div>
 
@@ -582,8 +582,8 @@ export default function Prescription() {
                     : <XCircle    className="w-5 h-5 text-red-400 shrink-0" />
                   }
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium text-sm text-white">{med.medicine_name}</p>
-                    <p className="text-xs text-slate-400">
+                    <p className="font-medium text-sm text-slate-800">{med.medicine_name}</p>
+                    <p className="text-xs text-slate-500">
                       {[med.dosage, med.frequency, med.duration].filter(Boolean).join(' · ')}
                     </p>
                   </div>
@@ -641,7 +641,7 @@ export default function Prescription() {
 
       <div className="mt-8">
         <button onClick={loadHistory}
-          className="text-sm text-slate-400 hover:text-slate-200 mb-3 transition-colors">
+          className="text-sm text-slate-500 hover:text-slate-200 mb-3 transition-colors">
           📚 View Prescription History
         </button>
         {histLoaded && history.length === 0 && (
@@ -654,7 +654,7 @@ export default function Prescription() {
           return (
             <div key={rx.id} className="card mb-2 text-sm">
               <div className="flex items-center justify-between mb-2">
-                <p className="font-medium text-white">
+                <p className="font-medium text-slate-800">
                   {rx.customer_name} · {rx.created_at?.slice(0,16)}
                 </p>
                 <div className="flex gap-2">

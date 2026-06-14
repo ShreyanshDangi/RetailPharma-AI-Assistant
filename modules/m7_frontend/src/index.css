@@ -3,97 +3,85 @@
 @tailwind utilities;
 
 @layer base {
-  * {
-    box-sizing: border-box;
-  }
+  * { box-sizing: border-box; }
   body {
-    @apply bg-slate-950 text-slate-100 font-sans;
+    @apply bg-slate-50 text-slate-800 font-sans;
     margin: 0;
     padding: 0;
   }
-  ::-webkit-scrollbar {
-    width: 6px;
-  }
-  ::-webkit-scrollbar-track {
-    background: #0f172a;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: #1e293b;
-    border-radius: 9999px;
-  }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #f1f5f9; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
 }
 
 @layer components {
   .card {
-    @apply bg-slate-900 border border-slate-800 rounded-xl p-4;
+    @apply bg-white border border-slate-200 rounded-xl p-4 shadow-sm;
   }
   .btn-primary {
-    @apply bg-indigo-500 hover:bg-indigo-600 text-white font-medium
+    @apply bg-indigo-500 hover:bg-indigo-600 text-slate-800 font-medium
            px-4 py-2 rounded-lg transition-all duration-150
            disabled:opacity-40 disabled:cursor-not-allowed;
   }
   .btn-secondary {
-    @apply bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium
-           px-4 py-2 rounded-lg border border-slate-700 transition-all duration-150;
+    @apply bg-white hover:bg-slate-50 text-slate-600 font-medium
+           px-4 py-2 rounded-lg border border-slate-200
+           transition-all duration-150 shadow-sm;
   }
   .btn-danger {
-    @apply bg-red-500/10 hover:bg-red-500/20 text-red-400 font-medium
-           px-4 py-2 rounded-lg border border-red-500/20 transition-all duration-150;
+    @apply bg-red-50 hover:bg-red-100 text-red-500 font-medium
+           px-4 py-2 rounded-lg border border-red-100 transition-all duration-150;
   }
   .input {
-    @apply bg-slate-800 border border-slate-700 text-slate-100
+    @apply bg-white border border-slate-200 text-slate-800
            rounded-lg px-3 py-2 w-full text-sm outline-none
-           focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500
-           placeholder:text-slate-500 transition-all duration-150;
+           focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100
+           placeholder:text-slate-500 transition-all duration-150 shadow-sm;
   }
   .label {
-    @apply text-xs font-medium text-slate-400 mb-1 block;
+    @apply text-xs font-medium text-slate-500 mb-1 block;
   }
   .badge-green {
-    @apply bg-emerald-500/10 text-emerald-400 border border-emerald-500/20
+    @apply bg-emerald-50 text-emerald-600 border border-emerald-100
            text-xs font-medium px-2 py-0.5 rounded-full;
   }
   .badge-red {
-    @apply bg-red-500/10 text-red-400 border border-red-500/20
+    @apply bg-red-50 text-red-500 border border-red-100
            text-xs font-medium px-2 py-0.5 rounded-full;
   }
   .badge-amber {
-    @apply bg-amber-500/10 text-amber-400 border border-amber-500/20
+    @apply bg-amber-50 text-amber-600 border border-amber-100
            text-xs font-medium px-2 py-0.5 rounded-full;
   }
   .badge-blue {
-    @apply bg-indigo-500/10 text-indigo-400 border border-indigo-500/20
+    @apply bg-indigo-50 text-indigo-500 border border-indigo-100
            text-xs font-medium px-2 py-0.5 rounded-full;
   }
   .badge-gray {
-    @apply bg-slate-800 text-slate-400 border border-slate-700
+    @apply bg-slate-100 text-slate-500 border border-slate-200
            text-xs font-medium px-2 py-0.5 rounded-full;
   }
 }
 
-/* Fade in animation */
+/* Fade in */
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-.fade-in {
-  animation: fadeIn 0.25s ease forwards;
-}
+.fade-in { animation: fadeIn 0.2s ease forwards; }
 
-/* Pulse loader */
+/* Pulse */
 @keyframes pulse-anim {
   0%, 100% { opacity: 1; }
-  50%       { opacity: 0.4; }
+  50%       { opacity: 0.5; }
 }
-.pulse {
-  animation: pulse-anim 1.5s ease infinite;
-}
+.pulse { animation: pulse-anim 1.5s ease infinite; }
 
 /* Modal overlay */
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.75);
+  background: rgba(15, 23, 42, 0.4);
   backdrop-filter: blur(4px);
   z-index: 50;
   display: flex;
@@ -102,11 +90,12 @@
   padding: 16px;
 }
 .modal-box {
-  background: #0f172a;
-  border: 1px solid #334155;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
   border-radius: 16px;
   padding: 24px;
   width: 100%;
   max-width: 28rem;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
   animation: fadeIn 0.2s ease forwards;
 }

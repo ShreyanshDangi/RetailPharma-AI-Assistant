@@ -132,22 +132,22 @@ function WholesalerRow({ w, onSaved, onDeleted }) {
       {/* Header row */}
       <div className="flex items-center justify-between">
         <div className="flex-1 min-w-0 cursor-pointer" onClick={() => setOpen(v => !v)}>
-          <p className="font-medium text-sm text-white">{w.name}</p>
-          <p className="text-xs text-slate-400">
+          <p className="font-medium text-sm text-slate-800">{w.name}</p>
+          <p className="text-xs text-slate-500">
             📱 {w.whatsapp_number} · {w.companies?.length} companies
           </p>
         </div>
         <div className="flex gap-1.5 ml-3">
           <button
             onClick={() => { setEditing(v => !v); setOpen(true) }}
-            className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400
+            className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500
                        hover:text-indigo-400 transition-colors"
           >
             <Edit2 className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={handleDelete}
-            className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400
+            className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500
                        hover:text-red-400 transition-colors"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -157,7 +157,7 @@ function WholesalerRow({ w, onSaved, onDeleted }) {
 
       {/* Expanded view */}
       {open && !editing && (
-        <div className="mt-3 pt-3 border-t border-slate-800 fade-in">
+        <div className="mt-3 pt-3 border-t border-slate-200 fade-in">
           <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-xs mb-2">
             <p><span className="text-slate-500">Address:</span>{' '}
                <span className="text-slate-300">{w.address || '—'}</span></p>
@@ -175,7 +175,7 @@ function WholesalerRow({ w, onSaved, onDeleted }) {
 
       {/* Edit form */}
       {editing && (
-        <div className="mt-3 pt-3 border-t border-slate-800 fade-in">
+        <div className="mt-3 pt-3 border-t border-slate-200 fade-in">
           <div className="grid grid-cols-2 gap-3 mb-3">
             <div>
               <label className="label">Name</label>
@@ -294,18 +294,18 @@ export default function OrderHistory() {
 
   return (
     <div className="fade-in">
-      <h1 className="text-2xl font-bold text-white mb-1">📜 Order History</h1>
-      <p className="text-sm text-slate-400 mb-6">Track orders and manage wholesalers</p>
+      <h1 className="text-2xl font-bold text-slate-800 mb-1">📜 Order History</h1>
+      <p className="text-sm text-slate-500 mb-6">Track orders and manage wholesalers</p>
 
       {/* Tabs */}
-      <div className="flex gap-1 mb-6 bg-slate-900 border border-slate-800
+      <div className="flex gap-1 mb-6 bg-white border border-slate-200
                       rounded-xl p-1 w-fit">
         {['orders','wholesalers'].map(t => (
           <button key={t} onClick={() => setTab(t)}
             className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all
               ${tab === t
-                ? 'bg-indigo-500 text-white'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-indigo-500 text-slate-800'
+                : 'text-slate-500 hover:text-slate-200'
               }`}>
             {t === 'orders' ? '📦 Orders' : '🏪 Wholesalers'}
           </button>
@@ -324,8 +324,8 @@ export default function OrderHistory() {
               { label: 'Active Orders', val: active },
             ].map(s => (
               <div key={s.label} className="card text-center">
-                <p className="text-xl font-bold text-white">{s.val}</p>
-                <p className="text-xs text-slate-400">{s.label}</p>
+                <p className="text-xl font-bold text-slate-800">{s.val}</p>
+                <p className="text-xs text-slate-500">{s.label}</p>
               </div>
             ))}
           </div>
@@ -333,21 +333,21 @@ export default function OrderHistory() {
           {orders.length === 0 ? (
             <div className="card text-center py-12">
               <Package className="w-10 h-10 text-slate-600 mx-auto mb-3" />
-              <p className="text-slate-400 text-sm">No orders yet.</p>
+              <p className="text-slate-500 text-sm">No orders yet.</p>
             </div>
           ) : (
             <div className="space-y-3">
               {orders.map(order => (
-                <div key={order.id} className="card hover:border-slate-700 transition-colors">
+                <div key={order.id} className="card hover:border-slate-200 transition-colors">
                   <div className="flex items-start gap-4">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1 flex-wrap">
-                        <span className="font-semibold text-white text-sm">
+                        <span className="font-semibold text-slate-800 text-sm">
                           #{order.id} — {order.medicine_name}
                         </span>
                         <StatusBadge status={order.status} />
                       </div>
-                      <p className="text-xs text-slate-400 mb-0.5">
+                      <p className="text-xs text-slate-500 mb-0.5">
                         🏪 {order.wholesaler_name} · 📦 {order.quantity} units ·
                         💰 {formatINR(order.price_per_unit)}/unit ·
                         💳 {formatINR(order.total_amount)}
@@ -392,7 +392,7 @@ export default function OrderHistory() {
       {tab === 'wholesalers' && (
         <>
           <div className="flex items-center justify-between mb-4">
-            <p className="text-sm text-slate-400">
+            <p className="text-sm text-slate-500">
               {wholesalers.length} wholesaler(s) in system
             </p>
             <button
@@ -407,7 +407,7 @@ export default function OrderHistory() {
           {/* Add form */}
           {showAddW && (
             <div className="card mb-4 border-indigo-500/30 fade-in">
-              <h3 className="font-semibold text-white mb-4 flex items-center gap-2">
+              <h3 className="font-semibold text-slate-800 mb-4 flex items-center gap-2">
                 <Plus className="w-4 h-4 text-indigo-400" /> Add New Wholesaler
               </h3>
               <p className="text-xs text-slate-500 mb-3">
@@ -464,7 +464,7 @@ export default function OrderHistory() {
           {wholesalers.length === 0 ? (
             <div className="card text-center py-10">
               <Store className="w-10 h-10 text-slate-600 mx-auto mb-3" />
-              <p className="text-slate-400 text-sm">No wholesalers yet.</p>
+              <p className="text-slate-500 text-sm">No wholesalers yet.</p>
             </div>
           ) : (
             wholesalers.map(w => (

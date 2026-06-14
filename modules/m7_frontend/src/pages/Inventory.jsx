@@ -15,8 +15,8 @@ function expiryLabel(daysLeft) {
 function StatCard({ label, value, sub, warn }) {
   return (
     <div className={`card ${warn ? 'border-amber-500/30' : ''}`}>
-      <p className="text-xs text-slate-400 mb-1">{label}</p>
-      <p className={`text-2xl font-bold ${warn ? 'text-amber-400' : 'text-white'}`}>{value}</p>
+      <p className="text-xs text-slate-500 mb-1">{label}</p>
+      <p className={`text-2xl font-bold ${warn ? 'text-amber-400' : 'text-slate-800'}`}>{value}</p>
       {sub && <p className="text-xs text-slate-500 mt-0.5">{sub}</p>}
     </div>
   )
@@ -101,8 +101,8 @@ export default function Inventory() {
     <div className="fade-in">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-white mb-1">📦 My Inventory</h1>
-          <p className="text-sm text-slate-400">Manage your medicine stock</p>
+          <h1 className="text-2xl font-bold text-slate-800 mb-1">📦 My Inventory</h1>
+          <p className="text-sm text-slate-500">Manage your medicine stock</p>
         </div>
         <button onClick={() => setShowAdd(v => !v)} className="btn-primary flex items-center gap-2">
           <Plus className="w-4 h-4" />
@@ -130,7 +130,7 @@ export default function Inventory() {
       {/* Add form */}
       {showAdd && (
         <div className="card mb-5 border-indigo-500/30 fade-in">
-          <h3 className="font-semibold text-white mb-4 flex items-center gap-2">
+          <h3 className="font-semibold text-slate-800 mb-4 flex items-center gap-2">
             <Plus className="w-4 h-4 text-indigo-400" /> Add New Medicine
           </h3>
           <form onSubmit={handleAdd}>
@@ -190,7 +190,7 @@ export default function Inventory() {
       {items.length === 0 ? (
         <div className="card text-center py-12">
           <Package className="w-10 h-10 text-slate-600 mx-auto mb-3" />
-          <p className="text-slate-400 text-sm">Inventory is empty. Add medicines above.</p>
+          <p className="text-slate-500 text-sm">Inventory is empty. Add medicines above.</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -198,33 +198,33 @@ export default function Inventory() {
             const exp   = expiryLabel(item.expires_in_days)
             const isEd  = editingId === item.id
             return (
-              <div key={item.id} className="card hover:border-slate-700 transition-colors">
+              <div key={item.id} className="card hover:border-slate-200 transition-colors">
                 {!isEd ? (
                   <div className="flex items-center gap-4">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap mb-1">
-                        <span className="font-medium text-sm text-white">{item.medicine_name}</span>
+                        <span className="font-medium text-sm text-slate-800">{item.medicine_name}</span>
                         {item.is_low_stock && <span className="badge-amber">⬇ Low Stock</span>}
                       </div>
                       <p className="text-xs text-slate-500 truncate">{item.salt_composition}</p>
                     </div>
                     <div className="text-center min-w-[60px]">
-                      <p className="text-sm font-semibold text-white">{item.quantity}</p>
+                      <p className="text-sm font-semibold text-slate-800">{item.quantity}</p>
                       <p className="text-xs text-slate-500">units</p>
                     </div>
                     <span className={exp.cls}>{exp.text}</span>
                     <div className="text-right min-w-[80px]">
-                      <p className="text-xs text-slate-400">Buy: {formatINR(item.purchase_price)}</p>
-                      <p className="text-xs text-slate-400">Sell: {formatINR(item.selling_price)}</p>
+                      <p className="text-xs text-slate-500">Buy: {formatINR(item.purchase_price)}</p>
+                      <p className="text-xs text-slate-500">Sell: {formatINR(item.selling_price)}</p>
                     </div>
                     <div className="flex gap-1.5">
                       <button onClick={() => startEdit(item)}
-                        className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400
+                        className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500
                                    hover:text-indigo-400 transition-colors">
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
                       <button onClick={() => handleDelete(item.id, item.medicine_name)}
-                        className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400
+                        className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500
                                    hover:text-red-400 transition-colors">
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -232,7 +232,7 @@ export default function Inventory() {
                   </div>
                 ) : (
                   <div className="fade-in">
-                    <p className="font-medium text-sm text-white mb-3">{item.medicine_name}</p>
+                    <p className="font-medium text-sm text-slate-800 mb-3">{item.medicine_name}</p>
                     <div className="grid grid-cols-4 gap-3 mb-3">
                       <div>
                         <label className="label">Quantity</label>

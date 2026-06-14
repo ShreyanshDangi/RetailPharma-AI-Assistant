@@ -133,19 +133,19 @@ function WholesalerModal({ onClose, sessionId, medicineName, retailerQty }) {
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-box" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-bold text-white text-base">📱 Wholesaler Reply</h2>
+          <h2 className="font-bold text-slate-800 text-base">📱 Wholesaler Reply</h2>
           <button onClick={onClose}
-            className="p-1 rounded-lg hover:bg-slate-800 text-slate-400">
+            className="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <p className="text-xs text-slate-400 mb-1">
+        <p className="text-xs text-slate-500 mb-1">
           Order Request ID: <code className="text-indigo-400">{reqId || 'loading...'}</code>
         </p>
-        <p className="text-xs text-slate-400 mb-4">
-          Retailer needs <strong className="text-white">{retailerQty} units</strong> of{' '}
-          <strong className="text-white">{medicineName}</strong>.
+        <p className="text-xs text-slate-500 mb-4">
+          Retailer needs <strong className="text-slate-800">{retailerQty} units</strong> of{' '}
+          <strong className="text-slate-800">{medicineName}</strong>.
         </p>
 
         <div className="space-y-4">
@@ -168,14 +168,14 @@ function WholesalerModal({ onClose, sessionId, medicineName, retailerQty }) {
                 className={`flex-1 py-2 rounded-lg text-sm font-medium border transition-all
                   ${available
                     ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                    : 'bg-slate-800 text-slate-400 border-slate-700'}`}>
+                    : 'bg-slate-100 text-slate-500 border-slate-200'}`}>
                 Yes ✅
               </button>
               <button onClick={() => setAvailable(false)}
                 className={`flex-1 py-2 rounded-lg text-sm font-medium border transition-all
                   ${!available
                     ? 'bg-red-500/15 text-red-400 border-red-500/30'
-                    : 'bg-slate-800 text-slate-400 border-slate-700'}`}>
+                    : 'bg-slate-100 text-slate-500 border-slate-200'}`}>
                 No ❌
               </button>
             </div>
@@ -300,8 +300,8 @@ export default function OrderMedicine() {
 
   return (
     <div className="fade-in">
-      <h1 className="text-2xl font-bold text-white mb-1">🤖 Order Medicine — AI Agent</h1>
-      <p className="text-sm text-slate-400 mb-6">
+      <h1 className="text-2xl font-bold text-slate-800 mb-1">🤖 Order Medicine — AI Agent</h1>
+      <p className="text-sm text-slate-500 mb-6">
         The AI agent contacts wholesalers and waits for the first reply
       </p>
 
@@ -337,17 +337,17 @@ export default function OrderMedicine() {
       {/* Wholesaler result */}
       {wResult && (
         <div className="card mb-4 fade-in">
-          <p className="text-xs text-slate-400 mb-2">
-            🏭 Manufacturer: <strong className="text-white">{wResult.manufacturer}</strong>
+          <p className="text-xs text-slate-500 mb-2">
+            🏭 Manufacturer: <strong className="text-slate-800">{wResult.manufacturer}</strong>
             {' · '}{wResult.total_wholesalers} wholesaler(s) found
           </p>
           {(wResult.wholesalers || []).map(w => (
             <div key={w.id}
               className="flex items-center justify-between py-2
-                         border-t border-slate-800 first:border-0">
+                         border-t border-slate-200 first:border-0">
               <div>
-                <p className="text-sm font-medium text-white">{w.name}</p>
-                <p className="text-xs text-slate-400">
+                <p className="text-sm font-medium text-slate-800">{w.name}</p>
+                <p className="text-xs text-slate-500">
                   📍 {w.address} · 📱 {w.whatsapp_number}
                 </p>
               </div>
@@ -369,14 +369,14 @@ export default function OrderMedicine() {
             <>
               <div className="text-center py-8">
                 <div className="text-4xl mb-3 pulse">⏳</div>
-                <p className="font-semibold text-white mb-2">AI Agent is working...</p>
-                <p className="text-sm text-slate-400 mb-2">{loaderMsg}</p>
-                <p className="text-xs text-slate-500 font-mono">
+                <p className="font-semibold text-slate-800 mb-2">AI Agent is working...</p>
+                <p className="text-sm text-slate-500 mb-2">{loaderMsg}</p>
+                <p className="text-xs text-slate-400 font-mono">
                   Poll #{polls} · Session: {session}
                 </p>
               </div>
               {isWaiting && (
-                <div className="border-t border-slate-800 pt-4 text-center">
+                <div className="border-t border-slate-200 pt-4 text-center">
                   <button onClick={() => setShowModal(true)} className="btn-secondary">
                     📱 Reply as Wholesaler
                   </button>
@@ -386,31 +386,31 @@ export default function OrderMedicine() {
           ) : agentStatus === 'in_stock' ? (
             <div className="text-center py-6">
               <p className="text-emerald-400 font-semibold text-lg mb-1">✅ Already in Stock!</p>
-              <p className="text-slate-400 text-sm">
+              <p className="text-slate-500 text-sm">
                 {medicine} has {status?.stock_quantity} units. No order needed.
               </p>
             </div>
           ) : agentStatus === 'no_wholesalers' ? (
             <div className="text-center py-6">
               <p className="text-red-400 font-semibold mb-1">❌ No Wholesalers Found</p>
-              <p className="text-slate-400 text-sm">
+              <p className="text-slate-500 text-sm">
                 Add wholesalers via Order History → Wholesaler Management.
               </p>
             </div>
           ) : agentStatus === 'timed_out' ? (
             <div className="text-center py-6">
               <p className="text-amber-400 font-semibold mb-1">⏰ Timed Out</p>
-              <p className="text-slate-400 text-sm">No reply within 10 minutes.</p>
+              <p className="text-slate-500 text-sm">No reply within 10 minutes.</p>
             </div>
           ) : agentStatus === 'order_ready' ? (
             <div className="fade-in">
               <div className="text-center mb-4">
                 <p className="text-emerald-400 font-bold text-lg mb-1">🎯 Reply Received!</p>
-                <p className="text-white font-semibold">{status.winner_wholesaler_name}</p>
+                <p className="text-slate-800 font-semibold">{status.winner_wholesaler_name}</p>
                 <p className="text-2xl font-bold text-indigo-400 mt-2">
                   {formatINR(status.winner_price * quantity)}
                 </p>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                   {formatINR(status.winner_price)}/unit × {quantity} units
                 </p>
               </div>
@@ -421,7 +421,7 @@ export default function OrderMedicine() {
           ) : null}
 
           {!isProcessing && (
-            <div className="border-t border-slate-800 pt-3 mt-4 text-center">
+            <div className="border-t border-slate-200 pt-3 mt-4 text-center">
               <button onClick={handleReset} className="btn-secondary text-sm">
                 🔄 Start New Order
               </button>
@@ -437,11 +437,11 @@ export default function OrderMedicine() {
             ✅ Order #{confirmed.order_id} Confirmed!
           </h3>
           <div className="space-y-1 text-sm mb-4">
-            <p><span className="text-slate-400">Medicine: </span>
-               <span className="text-white">{confirmed.medicine_name}</span></p>
-            <p><span className="text-slate-400">Wholesaler: </span>
-               <span className="text-white">{confirmed.wholesaler_name}</span></p>
-            <p><span className="text-slate-400">Total: </span>
+            <p><span className="text-slate-500">Medicine: </span>
+               <span className="text-slate-800">{confirmed.medicine_name}</span></p>
+            <p><span className="text-slate-500">Wholesaler: </span>
+               <span className="text-slate-800">{confirmed.wholesaler_name}</span></p>
+            <p><span className="text-slate-500">Total: </span>
                <span className="text-indigo-400 font-bold">
                  {formatINR(confirmed.total_amount)}
                </span></p>
