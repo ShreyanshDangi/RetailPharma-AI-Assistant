@@ -1,37 +1,46 @@
 import { useState, useRef, useEffect } from 'react'
-import { FileText, Upload, CheckCircle, XCircle, Clock } from 'lucide-react'
-import { uploadPrescription, startOrder, getPrescriptions,
-         getAgentStatus, getWholesalers, postSimulatorReply, formatINR } from '../api'
+import { FileText, Upload, CheckCircle, XCircle, Clock, Search } from 'lucide-react'
+import {
+  uploadPrescription, startOrder, getPrescriptions,
+  getAgentStatus, getWholesalers, postSimulatorReply,
+  getWholesalersByMed, searchMedicines, formatINR
+} from '../api'
 import toast from 'react-hot-toast'
 
-// ── Mini agent tracker for one medicine ──────────────────────
+// ── Mini agent tracker ────────────────────────────────────────
 function AgentTracker({ session, medicineName, quantity }) {
-  const [status,      setStatus]      = useState(null)
-  const [showReply,   setShowReply]   = useState(false)
-  const [wholesalers, setWholesalers] = useState([])
-  const [selW,        setSelW]        = useState(null)
-  const [available,   setAvailable]   = useState(true)
-  const [price,       setPrice]       = useState(85)
-  const [reqId,       setReqId]       = useState(0)
-  const [sending,     setSending]     = useState(false)
-  const [confirmed,   setConfirmed]   = useState(null)
+  const [status,    setStatus]    = useState(null)
+  const [selW,      setSelW]      = useState(null)
+  const [available, setAvailable] = useState(true)
+  const [price,     setPrice]     = useState(85)
+  const [reqId,     setReqId]     = useState(0)
+  const [sending,   setSending]   = useState(false)
+  const [confirmed, setConfirmed] = useState(null)
+  const [showForm,  setShowForm]  = useState(false)
+  // Wholesalers that were actually contacted by the agent
+  const [contacted, setContacted] = useState([])
   const pollRef = useRef(null)
-
-  useEffect(() => {
-    getWholesalers().then(r => {
-      const list = r.data.wholesalers || []
-      setWholesalers(list)
-      if (list.length > 0) setSelW(list[0])
-    }).catch(() => {})
-  }, [])
 
   useEffect(() => {
     if (!session) return
     const poll = async () => {
       try {
         const r = await getAgentStatus(session)
-        setStatus(r.data)
-        const s = r.data.status
+        const d = r.data
+        setStatus(d)
+
+        // Get the actual wholesaler(s) contacted from M3
+        if (d.manufacturer && contacted.length === 0) {
+          try {
+            const wr = await getWholesalersByMed(medicineName)
+            setContacted(wr.data.wholesalers || [])
+            if (wr.data.wholesalers?.length > 0) {
+              setSelW(wr.data.wholesalers[0])
+            }
+          } catch {}
+        }
+
+        const s = d.status
         if (['order_ready','in_stock','no_wholesalers','timed_out','error'].includes(s)) {
           clearInterval(pollRef.current)
         }
@@ -42,7 +51,7 @@ function AgentTracker({ session, medicineName, quantity }) {
     return () => clearInterval(pollRef.current)
   }, [session])
 
-  // Fetch order_request_id when requests are sent
+  // Fetch order_request_id when waiting
   useEffect(() => {
     if (status?.status === 'requests_sent' && reqId === 0) {
       const fetchId = async () => {
@@ -61,10 +70,7 @@ function AgentTracker({ session, medicineName, quantity }) {
   }, [status?.status, session, reqId])
 
   const handleSend = async () => {
-    if (!selW || reqId === 0) {
-      toast.error('Still loading... wait a moment')
-      return
-    }
+    if (!selW || reqId === 0) { toast.error('Still loading...'); return }
     setSending(true)
     try {
       await postSimulatorReply({
@@ -75,102 +81,109 @@ function AgentTracker({ session, medicineName, quantity }) {
         quantity,
         price,
         message: available
-          ? `haan bhai, ${medicineName} available hai. ${quantity} strip, ${Math.round(price)} rupaye per strip.`
-          : `nahi bhai, ${medicineName} stock mein nahi hai.`,
+          ? `haan bhai, ${medicineName} available hai. ${quantity} strip, ${Math.round(price)} rupaye.`
+          : `nahi bhai, ${medicineName} abhi nahi hai.`,
       })
       toast.success(`✅ Reply sent for ${medicineName}!`)
-      setShowReply(false)
+      setShowForm(false)
     } catch {
       toast.error('Failed to send reply')
-    } finally {
-      setSending(false)
-    }
+    } finally { setSending(false) }
   }
 
   const handleConfirm = async () => {
     const winnerReq = status?.winner_order_request_id
     if (!winnerReq) return
     try {
-      const r = await fetch(`http://localhost:8000/api/orders/confirm/${winnerReq}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
-      })
+      const r = await fetch(
+        `http://localhost:8000/api/orders/confirm/${winnerReq}`,
+        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }
+      )
       const d = await r.json()
       setConfirmed(d)
       toast.success(`✅ Order confirmed for ${medicineName}!`)
-    } catch {
-      toast.error('Failed to confirm order')
-    }
+    } catch { toast.error('Failed to confirm') }
   }
 
   const agentStatus = status?.status || 'starting'
-  const reqSent     = status?.wholesalers_contacted || 0
-  const polls       = status?.poll_attempts || 0
-  const isWaiting   = agentStatus === 'requests_sent' && reqSent > 0
+  const isWaiting   = agentStatus === 'requests_sent' && (status?.wholesalers_contacted || 0) > 0
   const isRunning   = ['pending','requests_sent','reply_received'].includes(agentStatus)
+  const polls       = status?.poll_attempts || 0
+  const mfr         = status?.manufacturer || ''
 
   return (
-    <div className="mt-2 p-3 bg-slate-800/50 rounded-lg border border-slate-700">
-      <div className="flex items-center justify-between mb-2">
-        <span className="text-xs font-medium text-slate-300">{medicineName}</span>
-        <span className="text-xs text-slate-500 font-mono">{session?.slice(0,8)}</span>
-      </div>
+    <div className="mt-2 p-3 bg-slate-800/50 rounded-lg border border-slate-700 text-xs">
 
-      {/* Status */}
+      {/* Header: which wholesaler was contacted */}
+      {mfr && (
+        <p className="text-slate-500 mb-1">
+          🏭 <span className="text-slate-400">{mfr}</span>
+          {contacted.length > 0 && (
+            <span className="text-slate-500">
+              {' '}· Contacted: <span className="text-indigo-400 font-medium">
+                {contacted.map(w => w.name).join(', ')}
+              </span>
+            </span>
+          )}
+        </p>
+      )}
+
       {confirmed ? (
         <div className="space-y-1">
-          <p className="text-xs text-emerald-400 font-medium">
-            ✅ Order #{confirmed.order_id} confirmed!
-          </p>
+          <p className="text-emerald-400 font-medium">✅ Order #{confirmed.order_id} confirmed!</p>
           <a href={`http://localhost:8000/api/orders/download-pdf/${confirmed.order_id}`}
              target="_blank" rel="noreferrer"
-             className="text-xs text-indigo-400 hover:underline">
-            📄 Download PDF
-          </a>
+             className="text-indigo-400 hover:underline">📄 Download PDF</a>
         </div>
       ) : agentStatus === 'order_ready' ? (
         <div className="space-y-2">
-          <p className="text-xs text-emerald-400">
+          <p className="text-emerald-400">
             🎯 {status?.winner_wholesaler_name} — {formatINR(status?.winner_price)}/unit
           </p>
-          <button onClick={handleConfirm}
-            className="btn-primary text-xs py-1 px-3">
+          <button onClick={handleConfirm} className="btn-primary text-xs py-1 px-3">
             ✅ Confirm Order
           </button>
         </div>
-      ) : agentStatus === 'in_stock' ? (
-        <p className="text-xs text-emerald-400">✅ Already in stock</p>
       ) : agentStatus === 'no_wholesalers' ? (
-        <p className="text-xs text-red-400">❌ No wholesalers found</p>
+        <p className="text-red-400">❌ No wholesalers found for {mfr}</p>
+      ) : agentStatus === 'in_stock' ? (
+        <p className="text-emerald-400">✅ Already in stock</p>
       ) : agentStatus === 'timed_out' ? (
-        <p className="text-xs text-amber-400">⏰ Timed out</p>
+        <p className="text-amber-400">⏰ No reply in 10 minutes</p>
       ) : isRunning ? (
         <div>
-          <p className="text-xs text-slate-400 pulse mb-2">
+          <p className="text-slate-400 pulse mb-2">
             {agentStatus === 'pending'        && '🔍 Checking stock...'}
-            {agentStatus === 'requests_sent'  && `📤 Waiting for reply... (Poll #${polls})`}
+            {agentStatus === 'requests_sent'  && `📤 Waiting for reply from ${contacted.map(w=>w.name).join(', ') || 'wholesaler'}... (Poll #${polls})`}
             {agentStatus === 'reply_received' && '📩 Parsing reply...'}
           </p>
 
-          {/* Reply panel — shown when waiting */}
-          {isWaiting && !showReply && (
-            <button onClick={() => setShowReply(true)}
+          {isWaiting && !showForm && (
+            <button onClick={() => setShowForm(true)}
               className="btn-secondary text-xs py-1 px-3">
-              📱 Reply as Wholesaler
+              📱 Reply as {contacted[0]?.name || 'Wholesaler'}
             </button>
           )}
 
-          {isWaiting && showReply && (
+          {isWaiting && showForm && (
             <div className="space-y-2 mt-2 p-2 bg-slate-900 rounded-lg border border-slate-700">
+              {/* Show which wholesaler is replying */}
               <div>
-                <label className="label">Wholesaler</label>
+                <label className="label">Replying as wholesaler</label>
                 <select className="input text-xs py-1"
                   value={selW?.id || ''}
-                  onChange={e => setSelW(wholesalers.find(w => w.id === +e.target.value))}>
-                  {wholesalers.map(w => (
+                  onChange={e => setSelW(contacted.find(w => w.id === +e.target.value))}>
+                  {contacted.map(w => (
                     <option key={w.id} value={w.id}>{w.name}</option>
                   ))}
                 </select>
+                {selW && (
+                  <p className="text-slate-500 mt-1">
+                    📍 {selW.address} · 📱 {selW.whatsapp_number}
+                  </p>
+                )}
               </div>
+
               <div className="flex gap-2">
                 <button onClick={() => setAvailable(true)}
                   className={`flex-1 py-1 rounded text-xs font-medium border transition-all
@@ -187,34 +200,97 @@ function AgentTracker({ session, medicineName, quantity }) {
                   No ❌
                 </button>
               </div>
+
               {available && (
                 <div>
-                  <label className="label">Price (₹)</label>
+                  <label className="label">Price per unit (₹)</label>
                   <input className="input text-xs py-1" type="number"
                     value={price} onChange={e => setPrice(+e.target.value)} />
                 </div>
               )}
+
               <div className="flex gap-2">
                 <button onClick={handleSend} disabled={sending || reqId === 0}
                   className="btn-primary text-xs py-1 px-3">
-                  {sending ? 'Sending...' : reqId === 0 ? 'Loading...' : '📤 Send'}
+                  {sending ? 'Sending...' : reqId === 0 ? 'Loading...' : '📤 Send Reply'}
                 </button>
-                <button onClick={() => setShowReply(false)}
-                  className="btn-secondary text-xs py-1 px-3">
-                  Cancel
-                </button>
+                <button onClick={() => setShowForm(false)}
+                  className="btn-secondary text-xs py-1 px-3">Cancel</button>
               </div>
             </div>
           )}
         </div>
       ) : (
-        <p className="text-xs text-slate-500 pulse">Starting agent...</p>
+        <p className="text-slate-500 pulse">Starting agent...</p>
       )}
     </div>
   )
 }
 
-// ── Main Prescription page ────────────────────────────────────
+// ── Similar medicines panel ───────────────────────────────────
+function SimilarMedicines({ medicineName, onOrder }) {
+  const [similar,  setSimilar]  = useState([])
+  const [loading,  setLoading]  = useState(false)
+  const [searched, setSearched] = useState(false)
+
+  const handleSearch = async () => {
+    setLoading(true)
+    try {
+      const r = await searchMedicines(medicineName, 5)
+      // Filter out exact match
+      const results = (r.data.results || []).filter(
+        m => m.brand_name.toLowerCase() !== medicineName.toLowerCase()
+      )
+      setSimilar(results)
+      setSearched(true)
+    } catch {
+      toast.error('Could not search similar medicines')
+    } finally { setLoading(false) }
+  }
+
+  if (!searched) {
+    return (
+      <button onClick={handleSearch} disabled={loading}
+        className="mt-2 text-xs text-indigo-400 hover:text-indigo-300
+                   flex items-center gap-1 transition-colors">
+        <Search className="w-3 h-3" />
+        {loading ? 'Searching...' : 'Find similar medicines from other companies'}
+      </button>
+    )
+  }
+
+  if (similar.length === 0) {
+    return <p className="mt-2 text-xs text-slate-500">No similar medicines found.</p>
+  }
+
+  return (
+    <div className="mt-2 p-2 bg-slate-800/50 rounded-lg border border-slate-700">
+      <p className="text-xs text-slate-400 font-medium mb-2">
+        🔄 Similar medicines (same salt, different brand/company):
+      </p>
+      <div className="space-y-1">
+        {similar.map((med, i) => (
+          <div key={i}
+            className="flex items-center justify-between py-1.5 px-2
+                       rounded bg-slate-900 border border-slate-700">
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-medium text-white">{med.brand_name}</p>
+              <p className="text-xs text-slate-500">
+                {med.manufacturer} · {med.salt_composition?.slice(0, 40)}
+              </p>
+            </div>
+            <button onClick={() => onOrder(med.brand_name)}
+              className="btn-primary text-xs py-1 px-2 ml-2 shrink-0">
+              Order This
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// ── Main page ─────────────────────────────────────────────────
 export default function Prescription() {
   const [file,       setFile]       = useState(null)
   const [preview,    setPreview]    = useState(null)
@@ -223,7 +299,6 @@ export default function Prescription() {
   const [result,     setResult]     = useState(null)
   const [history,    setHistory]    = useState([])
   const [histLoaded, setHistLoaded] = useState(false)
-  // sessions: { medicineName: sessionId }
   const [sessions,   setSessions]   = useState({})
   const fileRef = useRef()
 
@@ -239,8 +314,7 @@ export default function Prescription() {
 
   const handleDrop = (e) => {
     e.preventDefault()
-    const f = e.dataTransfer.files[0]
-    if (f) handleFile(f)
+    handleFile(e.dataTransfer.files[0])
   }
 
   const handleUpload = async () => {
@@ -258,35 +332,28 @@ export default function Prescription() {
       toast.success(`Found ${r.data.total_medicines} medicines!`)
     } catch {
       toast.error('Processing failed. Check that Tesseract is installed.')
-    } finally {
-      setProcessing(false)
-    }
+    } finally { setProcessing(false) }
   }
 
   const handleOrderOne = async (medName) => {
     try {
       const r = await startOrder({ medicine_name: medName, quantity: 5 })
-      const sid = r.data.session_id
-      setSessions(s => ({ ...s, [medName]: sid }))
+      setSessions(s => ({ ...s, [medName]: r.data.session_id }))
       toast.success(`🤖 Agent started for ${medName}`)
-    } catch {
-      toast.error(`Failed to order ${medName}`)
-    }
+    } catch { toast.error(`Failed to order ${medName}`) }
   }
 
   const handleOrderAll = async () => {
     const missing = (result?.medicines || []).filter(m => !m.in_stock)
     for (const med of missing) {
       await handleOrderOne(med.medicine_name)
-      await new Promise(r => setTimeout(r, 500)) // small delay between starts
+      await new Promise(r => setTimeout(r, 500))
     }
   }
 
   const handleReset = () => {
-    setFile(null)
-    setPreview(null)
-    setResult(null)
-    setSessions({})
+    setFile(null); setPreview(null)
+    setResult(null); setSessions({})
     setCustomer('')
   }
 
@@ -299,25 +366,23 @@ export default function Prescription() {
     } catch {}
   }
 
-  const outOfStock = (result?.medicines || []).filter(m => !m.in_stock)
+  const outOfStock  = (result?.medicines || []).filter(m => !m.in_stock)
   const anyOrdering = outOfStock.some(m => sessions[m.medicine_name])
 
   return (
     <div className="fade-in">
       <h1 className="text-2xl font-bold text-white mb-1">📋 Prescription Reader</h1>
       <p className="text-sm text-slate-400 mb-6">
-        Upload a prescription photo — AI reads it and checks your stock automatically
+        Upload a prescription — AI reads it and checks your stock automatically
       </p>
 
-      {/* Upload area */}
       {!result && (
         <div className="card mb-4">
           <div
             className={`border-2 border-dashed rounded-xl p-10 text-center cursor-pointer
                         transition-colors duration-150 mb-4
-                        ${file
-                          ? 'border-indigo-500/50 bg-indigo-500/5'
-                          : 'border-slate-700 hover:border-slate-600'}`}
+                        ${file ? 'border-indigo-500/50 bg-indigo-500/5'
+                               : 'border-slate-700 hover:border-slate-600'}`}
             onDrop={handleDrop}
             onDragOver={e => e.preventDefault()}
             onClick={() => fileRef.current?.click()}
@@ -331,7 +396,7 @@ export default function Prescription() {
               <>
                 <Upload className="w-10 h-10 text-slate-500 mx-auto mb-3" />
                 <p className="text-slate-400 text-sm font-medium mb-1">
-                  Click or drag to upload prescription
+                  Click or drag to upload
                 </p>
                 <p className="text-xs text-slate-500">JPG, PNG supported</p>
               </>
@@ -340,12 +405,10 @@ export default function Prescription() {
 
           {file && <p className="text-xs text-slate-400 mb-4 text-center">📎 {file.name}</p>}
 
-          <div className="grid grid-cols-2 gap-3 mb-4">
-            <div>
-              <label className="label">Customer Name (optional)</label>
-              <input className="input" placeholder="e.g. Rahul Sharma"
-                value={customer} onChange={e => setCustomer(e.target.value)} />
-            </div>
+          <div className="mb-4">
+            <label className="label">Customer Name (optional)</label>
+            <input className="input" placeholder="e.g. Rahul Sharma"
+              value={customer} onChange={e => setCustomer(e.target.value)} />
           </div>
 
           <div className="flex gap-2">
@@ -363,10 +426,8 @@ export default function Prescription() {
         </div>
       )}
 
-      {/* Results */}
       {result && !processing && (
         <div className="fade-in">
-          {/* Summary stats */}
           <div className="grid grid-cols-3 gap-3 mb-4">
             <div className="card text-center">
               <p className="text-2xl font-bold text-white">{result.total_medicines}</p>
@@ -382,7 +443,6 @@ export default function Prescription() {
             </div>
           </div>
 
-          {/* Medicine list */}
           <div className="space-y-2 mb-4">
             {(result.medicines || []).map((med, i) => (
               <div key={i} className="card">
@@ -403,7 +463,7 @@ export default function Prescription() {
                     </span>
                   ) : sessions[med.medicine_name] ? (
                     <span className="badge-blue shrink-0 flex items-center gap-1">
-                      <Clock className="w-3 h-3" /> Agent running
+                      <Clock className="w-3 h-3" /> Ordering
                     </span>
                   ) : (
                     <button onClick={() => handleOrderOne(med.medicine_name)}
@@ -413,7 +473,7 @@ export default function Prescription() {
                   )}
                 </div>
 
-                {/* Agent tracker for this medicine */}
+                {/* Agent tracker — shows which wholesaler + reply form */}
                 {sessions[med.medicine_name] && (
                   <AgentTracker
                     session={sessions[med.medicine_name]}
@@ -421,11 +481,18 @@ export default function Prescription() {
                     quantity={5}
                   />
                 )}
+
+                {/* Similar medicines — shown for out-of-stock when not yet ordering */}
+                {!med.in_stock && !sessions[med.medicine_name] && (
+                  <SimilarMedicines
+                    medicineName={med.medicine_name}
+                    onOrder={handleOrderOne}
+                  />
+                )}
               </div>
             ))}
           </div>
 
-          {/* Order all missing */}
           {outOfStock.length > 0 && !anyOrdering && (
             <div className="flex gap-2 mb-4">
               <button onClick={handleOrderAll} className="btn-primary flex items-center gap-2">
@@ -440,8 +507,8 @@ export default function Prescription() {
           {anyOrdering && (
             <div className="p-3 rounded-lg bg-indigo-500/10 border border-indigo-500/20
                             text-indigo-400 text-sm mb-4">
-              🤖 Agents are running. Reply to each wholesaler using the panels above.
-              When done, go to <strong>Order History</strong> to see confirmed orders.
+              🤖 Agents running. Reply to each wholesaler using the panels above.
+              Go to <strong>Order History</strong> to see confirmed orders.
             </div>
           )}
 
@@ -463,9 +530,9 @@ export default function Prescription() {
           <p className="text-xs text-slate-500">No prescriptions yet.</p>
         )}
         {histLoaded && history.slice(0, 10).map(rx => {
-          const meds   = rx.extracted_medicines || []
-          const inStk  = meds.filter(m => m.in_stock).length
-          const outStk = meds.filter(m => !m.in_stock).length
+          const meds  = rx.extracted_medicines || []
+          const inStk = meds.filter(m => m.in_stock).length
+          const outSt = meds.filter(m => !m.in_stock).length
           return (
             <div key={rx.id} className="card mb-2 text-sm">
               <div className="flex items-center justify-between mb-2">
@@ -474,7 +541,7 @@ export default function Prescription() {
                 </p>
                 <div className="flex gap-2">
                   <span className="badge-green">{inStk} in stock</span>
-                  {outStk > 0 && <span className="badge-red">{outStk} needed</span>}
+                  {outSt > 0 && <span className="badge-red">{outSt} needed</span>}
                 </div>
               </div>
               <div className="flex flex-wrap gap-1">
