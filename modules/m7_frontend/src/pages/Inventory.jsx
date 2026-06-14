@@ -129,9 +129,9 @@ export default function Inventory() {
 
       {/* Add form */}
       {showAdd && (
-        <div className="card mb-5 border-primary-500/30 fade-in">
+        <div className="card mb-5 border-indigo-500/30 fade-in">
           <h3 className="font-semibold text-white mb-4 flex items-center gap-2">
-            <Plus className="w-4 h-4 text-primary-400" /> Add New Medicine
+            <Plus className="w-4 h-4 text-indigo-400" /> Add New Medicine
           </h3>
           <form onSubmit={handleAdd}>
             <div className="grid grid-cols-2 gap-3 mb-3">
@@ -198,7 +198,7 @@ export default function Inventory() {
             const exp   = expiryLabel(item.expires_in_days)
             const isEd  = editingId === item.id
             return (
-              <div key={item.id} className="card hover:border-surface-700 transition-colors">
+              <div key={item.id} className="card hover:border-slate-700 transition-colors">
                 {!isEd ? (
                   <div className="flex items-center gap-4">
                     <div className="flex-1 min-w-0">
@@ -219,12 +219,12 @@ export default function Inventory() {
                     </div>
                     <div className="flex gap-1.5">
                       <button onClick={() => startEdit(item)}
-                        className="p-1.5 rounded-lg hover:bg-surface-800 text-slate-400
-                                   hover:text-primary-400 transition-colors">
+                        className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400
+                                   hover:text-indigo-400 transition-colors">
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
                       <button onClick={() => handleDelete(item.id, item.medicine_name)}
-                        className="p-1.5 rounded-lg hover:bg-surface-800 text-slate-400
+                        className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400
                                    hover:text-red-400 transition-colors">
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

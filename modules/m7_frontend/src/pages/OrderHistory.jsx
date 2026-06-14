@@ -140,14 +140,14 @@ function WholesalerRow({ w, onSaved, onDeleted }) {
         <div className="flex gap-1.5 ml-3">
           <button
             onClick={() => { setEditing(v => !v); setOpen(true) }}
-            className="p-1.5 rounded-lg hover:bg-surface-800 text-slate-400
-                       hover:text-primary-400 transition-colors"
+            className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400
+                       hover:text-indigo-400 transition-colors"
           >
             <Edit2 className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={handleDelete}
-            className="p-1.5 rounded-lg hover:bg-surface-800 text-slate-400
+            className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400
                        hover:text-red-400 transition-colors"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -157,7 +157,7 @@ function WholesalerRow({ w, onSaved, onDeleted }) {
 
       {/* Expanded view */}
       {open && !editing && (
-        <div className="mt-3 pt-3 border-t border-surface-800 fade-in">
+        <div className="mt-3 pt-3 border-t border-slate-800 fade-in">
           <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-xs mb-2">
             <p><span className="text-slate-500">Address:</span>{' '}
                <span className="text-slate-300">{w.address || '—'}</span></p>
@@ -175,7 +175,7 @@ function WholesalerRow({ w, onSaved, onDeleted }) {
 
       {/* Edit form */}
       {editing && (
-        <div className="mt-3 pt-3 border-t border-surface-800 fade-in">
+        <div className="mt-3 pt-3 border-t border-slate-800 fade-in">
           <div className="grid grid-cols-2 gap-3 mb-3">
             <div>
               <label className="label">Name</label>
@@ -298,13 +298,13 @@ export default function OrderHistory() {
       <p className="text-sm text-slate-400 mb-6">Track orders and manage wholesalers</p>
 
       {/* Tabs */}
-      <div className="flex gap-1 mb-6 bg-surface-900 border border-surface-800
+      <div className="flex gap-1 mb-6 bg-slate-900 border border-slate-800
                       rounded-xl p-1 w-fit">
         {['orders','wholesalers'].map(t => (
           <button key={t} onClick={() => setTab(t)}
             className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all
               ${tab === t
-                ? 'bg-primary-500 text-white'
+                ? 'bg-indigo-500 text-white'
                 : 'text-slate-400 hover:text-slate-200'
               }`}>
             {t === 'orders' ? '📦 Orders' : '🏪 Wholesalers'}
@@ -338,7 +338,7 @@ export default function OrderHistory() {
           ) : (
             <div className="space-y-3">
               {orders.map(order => (
-                <div key={order.id} className="card hover:border-surface-700 transition-colors">
+                <div key={order.id} className="card hover:border-slate-700 transition-colors">
                   <div className="flex items-start gap-4">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1 flex-wrap">
@@ -365,7 +365,7 @@ export default function OrderHistory() {
                           href={getPdfUrl(order.id)}
                           target="_blank"
                           rel="noreferrer"
-                          className="badge-blue hover:bg-primary-500/20 
+                          className="badge-blue hover:bg-indigo-500/20 
                                      cursor-pointer transition-colors"
                         >
                           📄 PDF
@@ -406,13 +406,13 @@ export default function OrderHistory() {
 
           {/* Add form */}
           {showAddW && (
-            <div className="card mb-4 border-primary-500/30 fade-in">
+            <div className="card mb-4 border-indigo-500/30 fade-in">
               <h3 className="font-semibold text-white mb-4 flex items-center gap-2">
-                <Plus className="w-4 h-4 text-primary-400" /> Add New Wholesaler
+                <Plus className="w-4 h-4 text-indigo-400" /> Add New Wholesaler
               </h3>
               <p className="text-xs text-slate-500 mb-3">
                 Company names must match exactly. Check
-                <code className="text-primary-400 mx-1">
+                <code className="text-indigo-400 mx-1">
                   data/processed/manufacturer_list.txt
                 </code>
                 for the full list.

@@ -25,12 +25,12 @@ function Sidebar({ apiOnline, alerts }) {
   const lowStock = alerts?.low_stock?.total || 0
 
   return (
-    <aside className="w-56 shrink-0 bg-surface-900 border-r border-surface-800
+    <aside className="w-56 shrink-0 bg-slate-900 border-r border-slate-800
                       flex flex-col h-screen sticky top-0 overflow-y-auto">
       {/* Logo */}
-      <div className="px-5 py-5 border-b border-surface-800">
+      <div className="px-5 py-5 border-b border-slate-800">
         <div className="flex items-center gap-2">
-          <Pill className="text-primary-500 w-5 h-5" />
+          <Pill className="text-indigo-500 w-5 h-5" />
           <span className="font-bold text-base text-white">PharmAI</span>
         </div>
         <p className="text-xs text-slate-500 mt-0.5">AI-powered Medicine Retailer</p>
@@ -47,8 +47,8 @@ function Sidebar({ apiOnline, alerts }) {
               `flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
                transition-all duration-150 cursor-pointer
                ${isActive
-                 ? 'bg-primary-500/15 text-primary-400 border border-primary-500/20'
-                 : 'text-slate-400 hover:text-slate-200 hover:bg-surface-800'
+                 ? 'bg-indigo-500/15 text-indigo-400 border border-indigo-500/20'
+                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
                }`
             }
           >
@@ -59,7 +59,7 @@ function Sidebar({ apiOnline, alerts }) {
       </nav>
 
       {/* Status section */}
-      <div className="px-3 pb-4 space-y-2 border-t border-surface-800 pt-3">
+      <div className="px-3 pb-4 space-y-2 border-t border-slate-800 pt-3">
         {/* API status */}
         <div className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium
                         ${apiOnline
@@ -116,7 +116,7 @@ function AppInner() {
   }, [])
 
   return (
-    <div className="flex min-h-screen bg-surface-950">
+    <div className="flex min-h-screen bg-slate-950">
       <Sidebar apiOnline={apiOnline} alerts={alerts} />
 
       <main className="flex-1 overflow-auto">

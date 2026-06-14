@@ -91,7 +91,7 @@ export default function SearchMedicine() {
               <button
                 key={ex}
                 onClick={() => handleExample(ex)}
-                className="badge-gray cursor-pointer hover:bg-surface-700 
+                className="badge-gray cursor-pointer hover:bg-slate-700 
                            transition-colors duration-150 text-xs px-3 py-1"
               >
                 {ex}
@@ -112,9 +112,9 @@ export default function SearchMedicine() {
         <div className="space-y-3">
           {[1,2,3].map(i => (
             <div key={i} className="card animate-pulse">
-              <div className="h-4 bg-surface-800 rounded w-1/3 mb-2" />
-              <div className="h-3 bg-surface-800 rounded w-1/2 mb-2" />
-              <div className="h-3 bg-surface-800 rounded w-1/4" />
+              <div className="h-4 bg-slate-800 rounded w-1/3 mb-2" />
+              <div className="h-3 bg-slate-800 rounded w-1/2 mb-2" />
+              <div className="h-3 bg-slate-800 rounded w-1/4" />
             </div>
           ))}
         </div>
@@ -131,7 +131,7 @@ export default function SearchMedicine() {
               const stock = stocks[med.medicine_id]
               const isOpen = expanded === med.medicine_id
               return (
-                <div key={med.medicine_id} className="card hover:border-surface-700 transition-colors">
+                <div key={med.medicine_id} className="card hover:border-slate-700 transition-colors">
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1 min-w-0">
                       {/* Name + score */}
@@ -200,7 +200,7 @@ export default function SearchMedicine() {
 
                   {/* Uses expander */}
                   {isOpen && (
-                    <div className="mt-3 pt-3 border-t border-surface-800 
+                    <div className="mt-3 pt-3 border-t border-slate-800 
                                     text-xs text-slate-400 leading-relaxed fade-in">
                       <span className="text-slate-500 font-medium">Uses: </span>
                       {med.uses || 'No information available.'}

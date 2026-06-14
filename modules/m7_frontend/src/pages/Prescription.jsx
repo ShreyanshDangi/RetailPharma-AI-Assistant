@@ -101,8 +101,8 @@ export default function Prescription() {
             className={`border-2 border-dashed rounded-xl p-10 text-center cursor-pointer
                         transition-colors duration-150 mb-4
                         ${file
-                          ? 'border-primary-500/50 bg-primary-500/5'
-                          : 'border-surface-700 hover:border-surface-600'
+                          ? 'border-indigo-500/50 bg-indigo-500/5'
+                          : 'border-slate-700 hover:border-surface-600'
                         }`}
             onDrop={handleDrop}
             onDragOver={e => e.preventDefault()}
@@ -154,7 +154,7 @@ export default function Prescription() {
                 <div
                   onClick={() => setAutoOrder(v => !v)}
                   className={`w-10 h-5 rounded-full transition-colors duration-200 relative
-                              ${autoOrder ? 'bg-primary-500' : 'bg-surface-700'}`}
+                              ${autoOrder ? 'bg-indigo-500' : 'bg-slate-700'}`}
                 >
                   <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full
                                    shadow transition-transform duration-200
@@ -280,8 +280,8 @@ export default function Prescription() {
           )}
 
           {result.auto_order_started && (
-            <div className="p-3 rounded-lg bg-primary-500/10 border border-primary-500/20
-                            text-primary-400 text-sm mb-3">
+            <div className="p-3 rounded-lg bg-indigo-500/10 border border-indigo-500/20
+                            text-indigo-400 text-sm mb-3">
               🤖 Auto-ordering started for {result.order_session_ids?.length} medicines.
               Go to <strong>Order Medicine</strong> page to monitor.
             </div>

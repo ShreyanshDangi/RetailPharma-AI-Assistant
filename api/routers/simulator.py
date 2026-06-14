@@ -1,89 +1,61 @@
 """
-api/routers/simulator.py
-==========================
-The dummy wholesaler reply simulator.
-
-This is the endpoint YOU post to manually to simulate a wholesaler
-replying to an order request. The M4 agent polls the DB for these replies.
-
-Endpoints:
-  POST /api/simulator/wholesaler-reply   → YOU post a reply here
-  GET  /api/simulator/replies            → see all replies (for debugging)
-  GET  /api/simulator/replies/{order_id} → replies for a specific order
-
-HOW TO USE DURING DEVELOPMENT:
-  1. M4 agent sends order requests and starts polling (waiting for replies)
-  2. Open a new terminal or use curl/Postman/Swagger
-  3. POST to this endpoint with the wholesaler's "reply"
-  4. M4 agent detects the reply within 10 seconds and proceeds
-
-Example curl command:
-  curl -X POST http://localhost:8000/api/simulator/wholesaler-reply \\
-    -H "Content-Type: application/json" \\
-    -d '{
-      "wholesaler_id": 1,
-      "order_request_id": 7,
-      "medicine_name": "Azithral 500 Tablet",
-      "available": true,
-      "quantity": 10,
-      "price": 98.0,
-      "message": "haan bhai available hai, 10 strip, 98 rupaye each"
-    }'
-
-Mounted in api/main.py
+api/routers/simulator.py - UPDATED VERSION
+Add GET /api/simulator/order-request-id endpoint.
+Replace your existing api/routers/simulator.py with this file.
 """
 
 from fastapi import APIRouter, HTTPException, Query
-from modules.m3_wholesaler.crud import save_reply, get_all_replies, get_replies_for_order
-from modules.m3_wholesaler.models import (
-    SimulatorReplyRequest,
-    WholesalerReply,
-    WholesalerReplyListResponse,
+from modules.m3_wholesaler.crud import (
+    save_reply, get_replies_for_order, get_all_replies
 )
+from modules.m3_wholesaler.models import SimulatorReplyRequest, WholesalerReply
+import sqlite3, os
 
-router = APIRouter(prefix="/api/simulator", tags=["Wholesaler Simulator (YOU reply here)"])
+router = APIRouter(prefix="/api/simulator", tags=["Wholesaler Simulator"])
 
 
 @router.post("/wholesaler-reply", response_model=WholesalerReply, status_code=201)
 def post_reply(data: SimulatorReplyRequest):
     """
-    POST a simulated wholesaler reply here.
-
-    YOU fill this in to simulate a wholesaler responding to an order request.
-    The M4 agent polls the DB for these replies every 10 seconds.
-
-    Steps:
-      1. Start an order via POST /api/agent/order
-      2. Note the order_request_id returned
-      3. POST here with that order_request_id to simulate the wholesaler replying
-      4. M4 agent will detect it within 10 seconds
-
-    The `message` field should be a realistic reply — Gemini will parse it:
-      - "haan hai, 2 box available, 150rs per strip"
-      - "available hai, 500mg, 98 rupaye each, 10 strip ready"
-      - "nahi hai filhal, kal aa jayega"
+    Simulate a wholesaler reply.
+    Called by both Streamlit and React frontend simulator panels.
     """
-    reply = save_reply(data)
-    return reply
+    return save_reply(data)
 
 
-@router.get("/replies", response_model=WholesalerReplyListResponse)
-def all_replies():
-    """
-    See all wholesaler replies saved so far.
-    Useful for debugging — check if your POST arrived correctly.
-    """
+@router.get("/replies")
+def get_replies(order_request_id: int = Query(None)):
+    """Get all simulator replies, optionally filtered by order_request_id."""
+    if order_request_id:
+        return get_replies_for_order(order_request_id)
     return get_all_replies()
 
 
-@router.get("/replies/{order_request_id}", response_model=list[WholesalerReply])
-def replies_for_order(order_request_id: int):
+@router.get("/order-request-id")
+def get_order_request_id(session_id: str = Query(...)):
     """
-    See all available replies for a specific order request.
-    M4 agent calls this internally during polling.
-
-    Example:
-      /api/simulator/replies/7
+    Get the first order_request_id for a given session_id.
+    Called by React frontend to get the correct ID before posting a reply.
     """
-    replies = get_replies_for_order(order_request_id)
-    return replies
+    db_path = os.getenv("DATABASE_PATH", "database/inventory.db")
+    try:
+        conn = sqlite3.connect(db_path)
+        conn.row_factory = sqlite3.Row
+        cur  = conn.cursor()
+        cur.execute(
+            "SELECT id FROM order_requests WHERE session_id=? ORDER BY id ASC LIMIT 1",
+            (session_id,)
+        )
+        row = cur.fetchone()
+        conn.close()
+        if row:
+            return {"order_request_id": row["id"], "session_id": session_id}
+        raise HTTPException(
+            status_code=404,
+            detail=f"No order request found for session {session_id}. "
+                   "Make sure the agent has reached 'requests_sent' status."
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
