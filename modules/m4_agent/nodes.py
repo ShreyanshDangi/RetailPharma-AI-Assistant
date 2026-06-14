@@ -49,23 +49,56 @@ def _update_session(session_id: str, updates: dict):
 # ── NODE 1 ────────────────────────────────────────────────────
 
 def check_stock_node(state: dict) -> dict:
-    medicine_name = state["medicine_name"]
-    session_id    = state["session_id"]
+    medicine_name    = state["medicine_name"]
+    quantity_needed  = state.get("quantity", 1)   # ← use requested quantity
+    session_id       = state["session_id"]
 
-    _log(session_id, f"Node 1: Checking stock for '{medicine_name}'")
+    _log(session_id, f"Node 1: Checking stock for '{medicine_name}' (need {quantity_needed} units)")
 
     result = check_stock(medicine_name)
 
-    if result.found:
-        _log(session_id, f"  In stock — {result.quantity} units.")
-        updates = {"stock_found": True, "stock_quantity": result.quantity, "status": "in_stock"}
-    else:
-        reason = "expired" if result.is_expired else "not in inventory"
-        _log(session_id, f"  Not in stock ({reason}).")
-        updates = {"stock_found": False, "stock_quantity": 0, "status": "pending"}
+    if result.found and not result.is_expired and result.quantity >= quantity_needed:
+        # Enough stock — no need to order
+        _log(session_id, f"  ✓ Sufficient stock — {result.quantity} units available (need {quantity_needed}). No order needed.")
+        updates = {
+            "stock_found":    True,
+            "stock_quantity": result.quantity,
+            "status":         "in_stock",
+        }
+        _update_session(session_id, updates)
+        return updates
 
-    _update_session(session_id, updates)
-    return updates
+    elif result.found and not result.is_expired and result.quantity < quantity_needed:
+        # Some stock but not enough
+        _log(session_id, f"  ✗ Insufficient stock — only {result.quantity} units (need {quantity_needed}). Ordering...")
+        updates = {
+            "stock_found":    False,
+            "stock_quantity": result.quantity,
+            "status":         "pending",
+        }
+        _update_session(session_id, updates)
+        return updates
+
+    elif result.is_expired:
+        _log(session_id, f"  ✗ Stock is expired. Ordering fresh stock...")
+        updates = {
+            "stock_found":    False,
+            "stock_quantity": 0,
+            "status":         "pending",
+        }
+        _update_session(session_id, updates)
+        return updates
+
+    else:
+        # Not in stock at all
+        _log(session_id, f"  ✗ Not in inventory. Proceeding to find wholesalers.")
+        updates = {
+            "stock_found":    False,
+            "stock_quantity": 0,
+            "status":         "pending",
+        }
+        _update_session(session_id, updates)
+        return updates
 
 
 # ── NODE 2 ────────────────────────────────────────────────────

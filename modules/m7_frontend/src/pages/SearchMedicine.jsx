@@ -1,16 +1,16 @@
 import { useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Search, ShoppingCart, ChevronDown, ChevronUp } from 'lucide-react'
-import { searchMedicines, checkStock, scheduleColor, formatINR } from '../api'
+import { searchMedicines, checkStock, getInventory, scheduleColor } from '../api'
 import toast from 'react-hot-toast'
 
 const EXAMPLES = ['paracetamol', 'azithromycin 500', 'diabetes metformin', 'blood pressure', 'Micro Labs']
 
 export default function SearchMedicine() {
-  const [query,   setQuery]   = useState('')
-  const [results, setResults] = useState([])
-  const [loading, setLoading] = useState(false)
-  const [stocks,  setStocks]  = useState({})
+  const [query,    setQuery]    = useState('')
+  const [results,  setResults]  = useState([])
+  const [loading,  setLoading]  = useState(false)
+  const [stocks,   setStocks]   = useState({})
   const [expanded, setExpanded] = useState(null)
   const navigate = useNavigate()
 
@@ -20,23 +20,69 @@ export default function SearchMedicine() {
     setResults([])
     setStocks({})
     try {
-      const res = await searchMedicines(q, 5)
-      const meds = res.data.results || []
-      setResults(meds)
+      // Step 1 — search inventory directly for exact/partial match
+      const invRes = await getInventory()
+      const invItems = invRes.data.items || []
+      const qLower = q.toLowerCase()
 
-      // Auto check stock for every result
+      // Find inventory items matching the search query
+      const invMatches = invItems.filter(item =>
+        item.medicine_name.toLowerCase().includes(qLower) ||
+        (item.salt_composition || '').toLowerCase().includes(qLower) ||
+        (item.manufacturer || '').toLowerCase().includes(qLower)
+      )
+
+      // Step 2 — search ChromaDB for semantic results
+      const chromaRes = await searchMedicines(q, 5)
+      const chromaResults = chromaRes.data.results || []
+
+      // Step 3 — build inventory result cards for direct inventory matches
+      const invResultCards = invMatches.map(item => ({
+        medicine_id:      `inv_${item.id}`,
+        brand_name:       item.medicine_name,
+        salt_composition: item.salt_composition || '',
+        manufacturer:     item.manufacturer || '',
+        schedule_type:    'INV',
+        category:         'Your Inventory',
+        similarity_score: 100,
+        uses:             '',
+        _fromInventory:   true,
+        _invData:         item,
+      }))
+
+      // Step 4 — merge: inventory results first, then ChromaDB results
+      // Remove ChromaDB duplicates that are already in inventory
+      const invNames = new Set(invMatches.map(i => i.medicine_name.toLowerCase()))
+      const filteredChroma = chromaResults.filter(
+        m => !invNames.has(m.brand_name.toLowerCase())
+      )
+
+      const merged = [...invResultCards, ...filteredChroma]
+      setResults(merged)
+
+      // Step 5 — check stock for all results
       const stockMap = {}
       await Promise.all(
-        meds.map(async (med) => {
-          try {
-            const s = await checkStock(med.brand_name)
-            stockMap[med.medicine_id] = s.data
-          } catch {
-            stockMap[med.medicine_id] = { found: false, quantity: 0 }
+        merged.map(async (med) => {
+          if (med._fromInventory) {
+            // Already have inventory data
+            stockMap[med.medicine_id] = {
+              found:     med._invData.quantity > 0,
+              quantity:  med._invData.quantity,
+              is_expired: med._invData.expires_in_days < 0,
+            }
+          } else {
+            try {
+              const s = await checkStock(med.brand_name)
+              stockMap[med.medicine_id] = s.data
+            } catch {
+              stockMap[med.medicine_id] = { found: false, quantity: 0 }
+            }
           }
         })
       )
       setStocks(stockMap)
+
     } catch {
       toast.error('Search failed. Is the API server running?')
     } finally {
@@ -62,7 +108,8 @@ export default function SearchMedicine() {
     <div className="fade-in">
       <h1 className="text-2xl font-bold text-white mb-1">🔍 Search Medicine</h1>
       <p className="text-sm text-slate-400 mb-6">
-        Search by brand name, salt composition, manufacturer, or use case
+        Search by brand name, salt composition, manufacturer, or use case.
+        Medicines from your inventory appear first.
       </p>
 
       {/* Search bar */}
@@ -71,7 +118,7 @@ export default function SearchMedicine() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
           <input
             className="input pl-9"
-            placeholder="e.g. paracetamol, azithromycin 500, Micro Labs..."
+            placeholder="e.g. Dolo 650, paracetamol, Micro Labs..."
             value={query}
             onChange={e => setQuery(e.target.value)}
             autoFocus
@@ -88,12 +135,8 @@ export default function SearchMedicine() {
           <p className="text-xs text-slate-500 mb-2">Quick searches:</p>
           <div className="flex flex-wrap gap-2 mb-8">
             {EXAMPLES.map(ex => (
-              <button
-                key={ex}
-                onClick={() => handleExample(ex)}
-                className="badge-gray cursor-pointer hover:bg-slate-700 
-                           transition-colors duration-150 text-xs px-3 py-1"
-              >
+              <button key={ex} onClick={() => handleExample(ex)}
+                className="badge-gray cursor-pointer hover:bg-slate-700 transition-colors text-xs px-3 py-1">
                 {ex}
               </button>
             ))}
@@ -101,7 +144,7 @@ export default function SearchMedicine() {
           <div className="card text-center py-12">
             <Search className="w-10 h-10 text-slate-600 mx-auto mb-3" />
             <p className="text-slate-400 text-sm">
-              Search across 11,498 medicines
+              Search across your inventory and 11,498 medicines
             </p>
           </div>
         </>
@@ -125,42 +168,58 @@ export default function SearchMedicine() {
         <>
           <p className="text-xs text-slate-500 mb-3">
             {results.length} results for <span className="text-slate-300">"{query}"</span>
+            {results.some(r => r._fromInventory) && (
+              <span className="text-emerald-400 ml-2">
+                · {results.filter(r => r._fromInventory).length} from your inventory
+              </span>
+            )}
           </p>
           <div className="space-y-3">
             {results.map((med) => {
-              const stock = stocks[med.medicine_id]
+              const stock  = stocks[med.medicine_id]
               const isOpen = expanded === med.medicine_id
+              const isInv  = med._fromInventory
+
               return (
-                <div key={med.medicine_id} className="card hover:border-slate-700 transition-colors">
+                <div key={med.medicine_id}
+                  className={`card hover:border-slate-700 transition-colors
+                    ${isInv ? 'border-emerald-500/20 bg-emerald-500/3' : ''}`}>
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1 min-w-0">
-                      {/* Name + score */}
                       <div className="flex items-center gap-2 flex-wrap mb-1">
                         <h3 className="font-semibold text-white text-sm">
                           {med.brand_name}
                         </h3>
-                        <span className="text-xs text-slate-500 font-mono">
-                          {med.similarity_score?.toFixed(1)}% match
-                        </span>
+                        {isInv ? (
+                          <span className="badge-green text-xs">📦 Your Inventory</span>
+                        ) : (
+                          <span className="text-xs text-slate-500 font-mono">
+                            {med.similarity_score?.toFixed(1)}% match
+                          </span>
+                        )}
                       </div>
 
-                      {/* Salt + manufacturer */}
                       <p className="text-xs text-slate-400 mb-1">
-                        💊 {med.salt_composition}
+                        💊 {med.salt_composition || '—'}
                       </p>
                       <p className="text-xs text-slate-400 mb-2">
-                        🏭 {med.manufacturer}
+                        🏭 {med.manufacturer || '—'}
                       </p>
 
-                      {/* Badges */}
                       <div className="flex items-center gap-2 flex-wrap mb-3">
-                        <span className={scheduleColor(med.schedule_type)}>
-                          {med.schedule_type}
-                        </span>
-                        <span className="badge-gray">{med.category}</span>
+                        {isInv ? (
+                          <span className="badge-green">📦 Inventory</span>
+                        ) : (
+                          <>
+                            <span className={scheduleColor(med.schedule_type)}>
+                              {med.schedule_type}
+                            </span>
+                            <span className="badge-gray">{med.category}</span>
+                          </>
+                        )}
                       </div>
 
-                      {/* Stock status — auto shown */}
+                      {/* Stock status */}
                       {stock ? (
                         stock.is_expired ? (
                           <span className="badge-red">🔴 In stock but EXPIRED</span>
@@ -172,7 +231,7 @@ export default function SearchMedicine() {
                           <span className="badge-red">❌ Not in your stock</span>
                         )
                       ) : (
-                        <span className="badge-gray pulse">Checking stock...</span>
+                        <span className="badge-gray pulse">Checking...</span>
                       )}
                     </div>
 
@@ -185,22 +244,23 @@ export default function SearchMedicine() {
                         <ShoppingCart className="w-3.5 h-3.5" />
                         Order
                       </button>
-                      <button
-                        onClick={() => setExpanded(isOpen ? null : med.medicine_id)}
-                        className="btn-secondary flex items-center gap-1 text-xs px-3 py-1.5"
-                      >
-                        Uses
-                        {isOpen
-                          ? <ChevronUp className="w-3 h-3" />
-                          : <ChevronDown className="w-3 h-3" />
-                        }
-                      </button>
+                      {!isInv && (
+                        <button
+                          onClick={() => setExpanded(isOpen ? null : med.medicine_id)}
+                          className="btn-secondary flex items-center gap-1 text-xs px-3 py-1.5"
+                        >
+                          Uses
+                          {isOpen
+                            ? <ChevronUp className="w-3 h-3" />
+                            : <ChevronDown className="w-3 h-3" />}
+                        </button>
+                      )}
                     </div>
                   </div>
 
                   {/* Uses expander */}
-                  {isOpen && (
-                    <div className="mt-3 pt-3 border-t border-slate-800 
+                  {isOpen && !isInv && (
+                    <div className="mt-3 pt-3 border-t border-slate-800
                                     text-xs text-slate-400 leading-relaxed fade-in">
                       <span className="text-slate-500 font-medium">Uses: </span>
                       {med.uses || 'No information available.'}
