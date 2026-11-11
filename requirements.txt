@@ -23,9 +23,9 @@ Pillow
 # ── PDF generation (M5) ───────────────────────────────────────
 reportlab
 
-# ── Frontend / Space ──────────────────────────────────────────
-streamlit
-gradio
+# ── HuggingFace Hub (pinned to maintain HfFolder compatibility) ─
+huggingface_hub<0.25.0
+
 
 # ── Notifications (M8) ────────────────────────────────────────
 twilio
