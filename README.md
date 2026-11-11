@@ -1,3 +1,11 @@
+﻿---
+title: RetailPharma AI Assistant API
+emoji: 💊
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 7860
+---
 <div align="center">
 
 # PharmAI — AI-Powered Medicine Retailer System

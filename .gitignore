@@ -18,18 +18,19 @@ env/
 .venv/
 *.pyc
 
-# ── Data — large files, never commit ─────────────────────────
+# ── Node / Frontend ──────────────────────────────────────────
+node_modules/
+modules/m7_frontend/node_modules/
+modules/m7_frontend/dist/
+
+# ── Data ─────────────────────────────────────────────────────
 data/raw/
-data/chroma_db/
 data/prescriptions/
 data/orders/
 
-# ── processed CSVs are OK to commit (small-ish) ──────────────
-# data/processed/   ← intentionally NOT ignored
-
-# ── Database ──────────────────────────────────────────────────
-database/inventory.db
-database/*.db
+# Note: data/chroma_db/ and database/inventory.db (total ~41MB)
+# are kept in Git so the deployed cloud container has the 11,000
+# medicine embeddings pre-loaded without needing a 10-minute re-ingest.
 
 # ── Logs ─────────────────────────────────────────────────────
 *.log
