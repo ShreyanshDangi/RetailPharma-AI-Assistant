@@ -36,10 +36,10 @@ from modules.m5_order.pdf_generator import generate_purchase_order_pdf
 load_dotenv()
 
 DB_PATH        = os.getenv("DATABASE_PATH", "database/inventory.db")
-SHOP_NAME      = os.getenv("SHOP_NAME",      "ABC Medical Store")
-SHOP_ADDRESS   = os.getenv("SHOP_ADDRESS",   "12, Gandhi Nagar, Jaipur, Rajasthan 302001")
-SHOP_PHONE     = os.getenv("SHOP_PHONE",     "+91 9876543200")
-SHOP_LICENSE   = os.getenv("SHOP_LICENSE_NO", "RJ-DL-2024-00123")
+SHOP_NAME      = os.getenv("SHOP_NAME",      "Fictional MediCare Pharmacy")
+SHOP_ADDRESS   = os.getenv("SHOP_ADDRESS",   "Plot 42, Sector 9, Fictional Zone, New Delhi 110099")
+SHOP_PHONE     = os.getenv("SHOP_PHONE",     "+91 99999 00000")
+SHOP_LICENSE   = os.getenv("SHOP_LICENSE_NO", "DL-DEMO-2026-99999")
 
 
 # ─────────────────────────────────────────────────────────────

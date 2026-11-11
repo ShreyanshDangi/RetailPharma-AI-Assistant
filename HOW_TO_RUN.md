@@ -121,10 +121,10 @@ pharma-retailer-ai/
 GEMINI_API_KEY=your_key_here
 DATABASE_PATH=database/inventory.db
 CHROMA_PATH=data/chroma_db
-SHOP_NAME=ABC Medical Store
-SHOP_ADDRESS=12, Gandhi Nagar, Jaipur, Rajasthan 302001
-SHOP_PHONE=+91 9876543200
-SHOP_LICENSE_NO=RJ-DL-2024-00123
+SHOP_NAME=Fictional MediCare Pharmacy
+SHOP_ADDRESS=Plot 42, Sector 9, Fictional Zone, New Delhi 110099
+SHOP_PHONE=+91 99999 00000
+SHOP_LICENSE_NO=DL-DEMO-2026-99999
 USE_TWILIO=false
 ```
 
