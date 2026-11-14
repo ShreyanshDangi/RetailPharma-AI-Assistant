@@ -26,7 +26,7 @@ short_description: LangGraph agent that orders medicines from wholesalers and pa
 [![Gemini](https://img.shields.io/badge/Gemini-Flash_API-4285F4?style=flat&logo=google&logoColor=white)](https://aistudio.google.com)
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat)](LICENSE)
 
-[🤗 **API Backend (Hugging Face)**](https://huggingface.co/spaces/SDangi007/pharmai-backend) · [📖 **API Docs**](https://SDangi007-pharmai-backend.hf.space/docs)
+[🚀 **Live Demo (Frontend)**](https://retail-pharma-ai-assistant-ddyk.vercel.app) · [🤗 **API Backend (Hugging Face)**](https://huggingface.co/spaces/SDangi007/pharmai-backend) · [📖 **API Docs**](https://SDangi007-pharmai-backend.hf.space/docs)
 
 > **Deployable to the cloud (Hugging Face Spaces + Vercel) or runnable locally. All tools are open source and free.**
 
