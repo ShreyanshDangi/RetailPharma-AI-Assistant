@@ -1,15 +1,6 @@
----
-title: RetailPharma AI Assistant API
-emoji: 💊
-colorFrom: blue
-colorTo: indigo
-sdk: gradio
-sdk_version: 4.44.0
-app_file: app.py
----
 <div align="center">
 
-# PharmAI — AI-Powered Medicine Retailer System
+# 💊 PharmAI — AI-Powered Medicine Retailer System
 
 ### An end-to-end AI system that automatically contacts wholesalers, parses Hindi/Hinglish replies, and generates purchase orders — replacing manual phone calls with an autonomous LangGraph agent.
 
