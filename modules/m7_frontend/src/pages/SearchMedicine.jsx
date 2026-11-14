@@ -67,8 +67,8 @@ export default function SearchMedicine() {
           if (med._fromInventory) {
             // Already have inventory data
             stockMap[med.medicine_id] = {
-              found:     med._invData.quantity > 0,
-              quantity:  med._invData.quantity,
+              found:      med._invData.quantity > 0,
+              quantity:   med._invData.quantity,
               is_expired: med._invData.expires_in_days < 0,
             }
           } else {
@@ -106,8 +106,8 @@ export default function SearchMedicine() {
 
   return (
     <div className="fade-in">
-      <h1 className="text-2xl font-bold text-slate-800 mb-1">🔍 Search Medicine</h1>
-      <p className="text-sm text-slate-500 mb-6">
+      <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 mb-1">🔍 Search Medicine</h1>
+      <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">
         Search by brand name, salt composition, manufacturer, or use case.
         Medicines from your inventory appear first.
       </p>
@@ -115,7 +115,7 @@ export default function SearchMedicine() {
       {/* Search bar */}
       <form onSubmit={handleSubmit} className="flex gap-2 mb-4">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" />
           <input
             className="input pl-9"
             placeholder="e.g. Dolo 650, paracetamol, Micro Labs..."
@@ -132,18 +132,18 @@ export default function SearchMedicine() {
       {/* Quick examples */}
       {results.length === 0 && !loading && (
         <>
-          <p className="text-xs text-slate-500 mb-2">Quick searches:</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">Quick searches:</p>
           <div className="flex flex-wrap gap-2 mb-8">
             {EXAMPLES.map(ex => (
               <button key={ex} onClick={() => handleExample(ex)}
-                className="badge-gray cursor-pointer hover:bg-slate-700 transition-colors text-xs px-3 py-1">
+                className="badge-gray cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors text-xs px-3 py-1">
                 {ex}
               </button>
             ))}
           </div>
           <div className="card text-center py-12">
-            <Search className="w-10 h-10 text-slate-600 mx-auto mb-3" />
-            <p className="text-slate-500 text-sm">
+            <Search className="w-10 h-10 text-slate-400 dark:text-slate-600 mx-auto mb-3" />
+            <p className="text-slate-500 dark:text-slate-400 text-sm">
               Search across your inventory and 11,498 medicines
             </p>
           </div>
@@ -155,9 +155,9 @@ export default function SearchMedicine() {
         <div className="space-y-3">
           {[1,2,3].map(i => (
             <div key={i} className="card animate-pulse">
-              <div className="h-4 bg-slate-100 rounded w-1/3 mb-2" />
-              <div className="h-3 bg-slate-100 rounded w-1/2 mb-2" />
-              <div className="h-3 bg-slate-100 rounded w-1/4" />
+              <div className="h-4 bg-slate-200 dark:bg-slate-800 rounded w-1/3 mb-2" />
+              <div className="h-3 bg-slate-200 dark:bg-slate-800 rounded w-1/2 mb-2" />
+              <div className="h-3 bg-slate-200 dark:bg-slate-800 rounded w-1/4" />
             </div>
           ))}
         </div>
@@ -166,10 +166,10 @@ export default function SearchMedicine() {
       {/* Results */}
       {!loading && results.length > 0 && (
         <>
-          <p className="text-xs text-slate-500 mb-3">
-            {results.length} results for <span className="text-slate-300">"{query}"</span>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
+            {results.length} results for <span className="text-slate-800 dark:text-slate-200 font-semibold">"{query}"</span>
             {results.some(r => r._fromInventory) && (
-              <span className="text-emerald-400 ml-2">
+              <span className="text-emerald-500 dark:text-emerald-400 ml-2">
                 · {results.filter(r => r._fromInventory).length} from your inventory
               </span>
             )}
@@ -182,27 +182,27 @@ export default function SearchMedicine() {
 
               return (
                 <div key={med.medicine_id}
-                  className={`card hover:border-slate-200 transition-colors
-                    ${isInv ? 'border-emerald-500/20 bg-emerald-500/3' : ''}`}>
+                  className={`card hover:border-slate-300 dark:hover:border-slate-700 transition-colors
+                    ${isInv ? 'border-emerald-500/30 bg-emerald-500/5 dark:bg-emerald-500/10' : ''}`}>
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap mb-1">
-                        <h3 className="font-semibold text-slate-800 text-sm">
+                        <h3 className="font-semibold text-slate-800 dark:text-slate-100 text-sm">
                           {med.brand_name}
                         </h3>
                         {isInv ? (
                           <span className="badge-green text-xs">📦 Your Inventory</span>
                         ) : (
-                          <span className="text-xs text-slate-400 font-mono">
+                          <span className="text-xs text-slate-400 dark:text-slate-500 font-mono">
                             {med.similarity_score?.toFixed(1)}% match
                           </span>
                         )}
                       </div>
 
-                      <p className="text-xs text-slate-500 mb-1">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">
                         💊 {med.salt_composition || '—'}
                       </p>
-                      <p className="text-xs text-slate-500 mb-2">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">
                         🏭 {med.manufacturer || '—'}
                       </p>
 
@@ -260,9 +260,9 @@ export default function SearchMedicine() {
 
                   {/* Uses expander */}
                   {isOpen && !isInv && (
-                    <div className="mt-3 pt-3 border-t border-slate-200
-                                    text-xs text-slate-500 leading-relaxed fade-in">
-                      <span className="text-slate-500 font-medium">Uses: </span>
+                    <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800
+                                    text-xs text-slate-600 dark:text-slate-400 leading-relaxed fade-in">
+                      <span className="text-slate-800 dark:text-slate-200 font-medium">Uses: </span>
                       {med.uses || 'No information available.'}
                     </div>
                   )}

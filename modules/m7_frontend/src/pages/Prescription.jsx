@@ -3,14 +3,14 @@ import { FileText, Upload, CheckCircle, XCircle, Clock } from 'lucide-react'
 import {
   uploadPrescription, startOrder, getPrescriptions,
   getAgentStatus, postSimulatorReply,
-  getWholesalersByMed, searchMedicines, formatINR
+  getWholesalersByMed, searchMedicines, formatINR, BASE, getPdfUrl
 } from '../api'
 import toast from 'react-hot-toast'
 
 // ── Confirm order helper ──────────────────────────────────────
 async function confirmOrderById(winnerReqId) {
   const r = await fetch(
-    `http://localhost:8000/api/orders/confirm/${winnerReqId}`,
+    `${BASE}/api/orders/confirm/${winnerReqId}`,
     { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }
   )
   return r.json()
@@ -28,7 +28,7 @@ function ReplyForm({ session, medicineName, quantity, contacted, onClose }) {
     const fetchId = async () => {
       try {
         const r = await fetch(
-          `http://localhost:8000/api/simulator/order-request-id?session_id=${session}`
+          `${BASE}/api/simulator/order-request-id?session_id=${session}`
         )
         if (r.ok) {
           const d = await r.json()
@@ -64,7 +64,7 @@ function ReplyForm({ session, medicineName, quantity, contacted, onClose }) {
   }
 
   return (
-    <div className="space-y-2 mt-2 p-2 bg-white rounded-lg border border-slate-200">
+    <div className="space-y-2 mt-2 p-2 bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
       {contacted.length > 0 && (
         <div>
           <label className="label">Replying as wholesaler</label>
@@ -76,7 +76,7 @@ function ReplyForm({ session, medicineName, quantity, contacted, onClose }) {
             ))}
           </select>
           {selW && (
-            <p className="text-slate-500 text-xs mt-1">
+            <p className="text-slate-500 dark:text-slate-400 text-xs mt-1">
               📍 {selW.address} · 📱 {selW.whatsapp_number}
             </p>
           )}
@@ -85,14 +85,14 @@ function ReplyForm({ session, medicineName, quantity, contacted, onClose }) {
       <div className="flex gap-2">
         <button onClick={() => setAvailable(true)}
           className={`flex-1 py-1 rounded text-xs font-medium border transition-all
-            ${available ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                        : 'bg-slate-100 text-slate-500 border-slate-200'}`}>
+            ${available ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700'}`}>
           Yes ✅
         </button>
         <button onClick={() => setAvailable(false)}
           className={`flex-1 py-1 rounded text-xs font-medium border transition-all
-            ${!available ? 'bg-red-500/15 text-red-400 border-red-500/30'
-                         : 'bg-slate-100 text-slate-500 border-slate-200'}`}>
+            ${!available ? 'bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/30'
+                         : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700'}`}>
           No ❌
         </button>
       </div>
@@ -163,25 +163,25 @@ function SingleAgentStatus({ session, medicineName, quantity }) {
   const mfr      = status?.manufacturer || ''
 
   return (
-    <div className="mt-1 p-2 bg-white/60 rounded-lg border border-slate-200 text-xs">
-      <p className="text-slate-500 mb-1">
-        🏭 <span className="text-slate-500">{mfr || '...'}</span>
+    <div className="mt-1 p-2 bg-slate-50 dark:bg-slate-800/80 rounded-lg border border-slate-200 dark:border-slate-700 text-xs">
+      <p className="text-slate-500 dark:text-slate-400 mb-1">
+        🏭 <span className="text-slate-700 dark:text-slate-300">{mfr || '...'}</span>
         {contacted.length > 0 && (
-          <span> · <span className="text-indigo-400">{contacted.map(w=>w.name).join(', ')}</span></span>
+          <span> · <span className="text-indigo-500 dark:text-indigo-400">{contacted.map(w=>w.name).join(', ')}</span></span>
         )}
       </p>
 
       {confirmed ? (
         <div>
-          <p className="text-emerald-400 font-medium">✅ Order #{confirmed.order_id} confirmed!</p>
-          <a href={`http://localhost:8000/api/orders/download-pdf/${confirmed.order_id}`}
-             target="_blank" rel="noreferrer" className="text-indigo-400 hover:underline">
+          <p className="text-emerald-500 dark:text-emerald-400 font-medium">✅ Order #{confirmed.order_id} confirmed!</p>
+          <a href={`${BASE}/api/orders/download-pdf/${confirmed.order_id}`}
+             target="_blank" rel="noreferrer" className="text-indigo-500 dark:text-indigo-400 hover:underline">
             📄 Download PDF
           </a>
         </div>
       ) : s === 'order_ready' ? (
         <div className="space-y-1">
-          <p className="text-emerald-400">
+          <p className="text-emerald-500 dark:text-emerald-400">
             🎯 {status?.winner_wholesaler_name} — {formatINR(status?.winner_price)}/unit
           </p>
           <button onClick={handleConfirm} className="btn-primary text-xs py-1 px-3">
@@ -189,14 +189,14 @@ function SingleAgentStatus({ session, medicineName, quantity }) {
           </button>
         </div>
       ) : s === 'no_wholesalers' ? (
-        <p className="text-red-400">❌ No wholesalers found for {mfr}</p>
+        <p className="text-red-500 dark:text-red-400">❌ No wholesalers found for {mfr}</p>
       ) : s === 'in_stock' ? (
-        <p className="text-emerald-400">✅ Already in stock</p>
+        <p className="text-emerald-500 dark:text-emerald-400">✅ Already in stock</p>
       ) : s === 'timed_out' ? (
-        <p className="text-amber-400">⏰ No reply in 10 minutes</p>
+        <p className="text-amber-500 dark:text-amber-400">⏰ No reply in 10 minutes</p>
       ) : isRun ? (
         <div>
-          <p className="text-slate-500 pulse mb-1">
+          <p className="text-slate-500 dark:text-slate-400 pulse mb-1">
             {s === 'pending'        && '🔍 Checking stock...'}
             {s === 'requests_sent'  && `📤 Waiting reply from ${contacted.map(w=>w.name).join(', ') || 'wholesaler'}... (Poll #${polls})`}
             {s === 'reply_received' && '📩 Parsing reply...'}
@@ -218,7 +218,7 @@ function SingleAgentStatus({ session, medicineName, quantity }) {
           )}
         </div>
       ) : (
-        <p className="text-slate-500 pulse">Starting...</p>
+        <p className="text-slate-500 dark:text-slate-400 pulse">Starting...</p>
       )}
     </div>
   )
@@ -244,29 +244,29 @@ function SimilarMedicines({ medicineName, allSessions, onOrder }) {
   }, [medicineName])
 
   if (loading) return (
-    <div className="mt-2 p-2 rounded-lg bg-white border border-slate-200">
-      <p className="text-xs text-slate-500 pulse">🔍 Finding similar medicines...</p>
+    <div className="mt-2 p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+      <p className="text-xs text-slate-500 dark:text-slate-400 pulse">🔍 Finding similar medicines...</p>
     </div>
   )
 
   return (
-    <div className="mt-2 p-2 rounded-lg bg-amber-500/5 border border-amber-500/20">
-      <p className="text-xs font-medium text-amber-400 mb-2">
+    <div className="mt-2 p-2 rounded-lg bg-amber-500/10 border border-amber-500/20">
+      <p className="text-xs font-medium text-amber-500 dark:text-amber-400 mb-2">
         🔄 No wholesaler found. Order a similar medicine instead:
       </p>
       {similar.length === 0 ? (
-        <p className="text-xs text-slate-500">No similar medicines found.</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">No similar medicines found.</p>
       ) : (
         <div className="space-y-2">
           {similar.map((med, i) => {
             const sid = allSessions[med.brand_name]
             return (
-              <div key={i} className="p-2 rounded bg-white border border-slate-200">
+              <div key={i} className="p-2 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                 <div className="flex items-center justify-between mb-1">
                   <div className="flex-1 min-w-0 mr-2">
-                    <p className="text-xs font-medium text-slate-800 truncate">{med.brand_name}</p>
-                    <p className="text-xs text-slate-500 truncate">🏭 {med.manufacturer}</p>
-                    <p className="text-xs text-slate-600 truncate">
+                    <p className="text-xs font-medium text-slate-800 dark:text-slate-100 truncate">{med.brand_name}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 truncate">🏭 {med.manufacturer}</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 truncate">
                       💊 {med.salt_composition?.slice(0, 40)}
                     </p>
                   </div>
@@ -349,13 +349,13 @@ function AgentTracker({ session, medicineName, quantity, allSessions, onOrderSim
   const mfr    = status?.manufacturer || ''
 
   return (
-    <div className="mt-2 p-3 bg-slate-100/50 rounded-lg border border-slate-200 text-xs">
+    <div className="mt-2 p-3 bg-slate-50 dark:bg-slate-800/60 rounded-lg border border-slate-200 dark:border-slate-700 text-xs">
       {mfr && (
-        <p className="text-slate-500 mb-2">
-          🏭 <span className="text-slate-500">{mfr}</span>
+        <p className="text-slate-500 dark:text-slate-400 mb-2">
+          🏭 <span className="text-slate-700 dark:text-slate-300 font-medium">{mfr}</span>
           {contacted.length > 0 && (
             <span> · Contacted:{' '}
-              <span className="text-indigo-400 font-medium">
+              <span className="text-indigo-500 dark:text-indigo-400 font-medium">
                 {contacted.map(w => w.name).join(', ')}
               </span>
             </span>
@@ -365,15 +365,15 @@ function AgentTracker({ session, medicineName, quantity, allSessions, onOrderSim
 
       {confirmed ? (
         <div className="space-y-1">
-          <p className="text-emerald-400 font-medium">✅ Order #{confirmed.order_id} confirmed!</p>
-          <a href={`http://localhost:8000/api/orders/download-pdf/${confirmed.order_id}`}
-             target="_blank" rel="noreferrer" className="text-indigo-400 hover:underline">
+          <p className="text-emerald-500 dark:text-emerald-400 font-medium">✅ Order #{confirmed.order_id} confirmed!</p>
+          <a href={`${BASE}/api/orders/download-pdf/${confirmed.order_id}`}
+             target="_blank" rel="noreferrer" className="text-indigo-500 dark:text-indigo-400 hover:underline">
             📄 Download PDF
           </a>
         </div>
       ) : s === 'order_ready' ? (
         <div className="space-y-2">
-          <p className="text-emerald-400">
+          <p className="text-emerald-500 dark:text-emerald-400 font-semibold">
             🎯 {status?.winner_wholesaler_name} — {formatINR(status?.winner_price)}/unit
           </p>
           <button onClick={handleConfirm} className="btn-primary text-xs py-1 px-3">
@@ -382,7 +382,7 @@ function AgentTracker({ session, medicineName, quantity, allSessions, onOrderSim
         </div>
       ) : s === 'no_wholesalers' ? (
         <div>
-          <p className="text-red-400 mb-1">❌ No wholesalers found for <strong>{mfr}</strong></p>
+          <p className="text-red-500 dark:text-red-400 mb-1">❌ No wholesalers found for <strong>{mfr}</strong></p>
           <SimilarMedicines
             medicineName={medicineName}
             allSessions={allSessions}
@@ -390,10 +390,10 @@ function AgentTracker({ session, medicineName, quantity, allSessions, onOrderSim
           />
         </div>
       ) : s === 'in_stock' ? (
-        <p className="text-emerald-400">✅ Already in stock</p>
+        <p className="text-emerald-500 dark:text-emerald-400">✅ Already in stock</p>
       ) : s === 'timed_out' ? (
         <div>
-          <p className="text-amber-400 mb-1">⏰ No reply in 10 minutes</p>
+          <p className="text-amber-500 dark:text-amber-400 mb-1">⏰ No reply in 10 minutes</p>
           <SimilarMedicines
             medicineName={medicineName}
             allSessions={allSessions}
@@ -402,7 +402,7 @@ function AgentTracker({ session, medicineName, quantity, allSessions, onOrderSim
         </div>
       ) : isRun ? (
         <div>
-          <p className="text-slate-500 pulse mb-2">
+          <p className="text-slate-500 dark:text-slate-400 pulse mb-2">
             {s === 'pending'        && '🔍 Checking stock...'}
             {s === 'requests_sent'  && `📤 Waiting for reply from ${contacted.map(w=>w.name).join(', ') || 'wholesaler'}... (Poll #${polls})`}
             {s === 'reply_received' && '📩 Parsing reply...'}
@@ -424,7 +424,7 @@ function AgentTracker({ session, medicineName, quantity, allSessions, onOrderSim
           )}
         </div>
       ) : (
-        <p className="text-slate-500 pulse">Starting agent...</p>
+        <p className="text-slate-500 dark:text-slate-400 pulse">Starting agent...</p>
       )}
     </div>
   )
@@ -509,8 +509,8 @@ export default function Prescription() {
 
   return (
     <div className="fade-in">
-      <h1 className="text-2xl font-bold text-slate-800 mb-1">📋 Prescription Reader</h1>
-      <p className="text-sm text-slate-500 mb-6">
+      <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 mb-1">📋 Prescription Reader</h1>
+      <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">
         Upload a prescription — AI reads it and checks your stock automatically
       </p>
 
@@ -519,8 +519,8 @@ export default function Prescription() {
           <div
             className={`border-2 border-dashed rounded-xl p-10 text-center cursor-pointer
                         transition-colors mb-4
-                        ${file ? 'border-indigo-500/50 bg-indigo-500/5'
-                               : 'border-slate-200 hover:border-slate-600'}`}
+                        ${file ? 'border-indigo-500/50 bg-indigo-500/5 dark:bg-indigo-500/10'
+                               : 'border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500'}`}
             onDrop={handleDrop}
             onDragOver={e => e.preventDefault()}
             onClick={() => fileRef.current?.click()}
@@ -532,13 +532,13 @@ export default function Prescription() {
                 className="max-h-48 mx-auto rounded-lg object-contain" />
             ) : (
               <>
-                <Upload className="w-10 h-10 text-slate-500 mx-auto mb-3" />
-                <p className="text-slate-500 text-sm font-medium mb-1">Click or drag to upload</p>
-                <p className="text-xs text-slate-500">JPG, PNG supported</p>
+                <Upload className="w-10 h-10 text-slate-400 dark:text-slate-500 mx-auto mb-3" />
+                <p className="text-slate-600 dark:text-slate-300 text-sm font-medium mb-1">Click or drag to upload</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">JPG, PNG supported</p>
               </>
             )}
           </div>
-          {file && <p className="text-xs text-slate-500 mb-4 text-center">📎 {file.name}</p>}
+          {file && <p className="text-xs text-slate-500 dark:text-slate-400 mb-4 text-center">📎 {file.name}</p>}
           <div className="mb-4">
             <label className="label">Customer Name (optional)</label>
             <input className="input" placeholder="e.g. Rahul Sharma"
@@ -560,16 +560,16 @@ export default function Prescription() {
         <div className="fade-in">
           <div className="grid grid-cols-3 gap-3 mb-4">
             <div className="card text-center">
-              <p className="text-2xl font-bold text-slate-800">{result.total_medicines}</p>
-              <p className="text-xs text-slate-500">Found</p>
+              <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{result.total_medicines}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Found</p>
             </div>
             <div className="card text-center">
-              <p className="text-2xl font-bold text-emerald-400">{result.in_stock_count}</p>
-              <p className="text-xs text-slate-500">In Stock</p>
+              <p className="text-2xl font-bold text-emerald-500 dark:text-emerald-400">{result.in_stock_count}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">In Stock</p>
             </div>
             <div className="card text-center">
-              <p className="text-2xl font-bold text-red-400">{result.out_of_stock_count}</p>
-              <p className="text-xs text-slate-500">Need to Order</p>
+              <p className="text-2xl font-bold text-red-500 dark:text-red-400">{result.out_of_stock_count}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Need to Order</p>
             </div>
           </div>
 
@@ -578,12 +578,12 @@ export default function Prescription() {
               <div key={i} className="card">
                 <div className="flex items-center gap-4">
                   {med.in_stock
-                    ? <CheckCircle className="w-5 h-5 text-emerald-400 shrink-0" />
-                    : <XCircle    className="w-5 h-5 text-red-400 shrink-0" />
+                    ? <CheckCircle className="w-5 h-5 text-emerald-500 dark:text-emerald-400 shrink-0" />
+                    : <XCircle    className="w-5 h-5 text-red-500 dark:text-red-400 shrink-0" />
                   }
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium text-sm text-slate-800">{med.medicine_name}</p>
-                    <p className="text-xs text-slate-500">
+                    <p className="font-medium text-sm text-slate-800 dark:text-slate-100">{med.medicine_name}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       {[med.dosage, med.frequency, med.duration].filter(Boolean).join(' · ')}
                     </p>
                   </div>
@@ -625,7 +625,7 @@ export default function Prescription() {
 
           {anyOrdering && (
             <div className="p-3 rounded-lg bg-indigo-500/10 border border-indigo-500/20
-                            text-indigo-400 text-sm mb-4">
+                            text-indigo-600 dark:text-indigo-400 text-sm mb-4">
               🤖 Agents running. If no wholesaler is found, alternatives appear automatically.
               Go to <strong>Order History</strong> to see confirmed orders.
             </div>
@@ -641,11 +641,11 @@ export default function Prescription() {
 
       <div className="mt-8">
         <button onClick={loadHistory}
-          className="text-sm text-slate-500 hover:text-slate-200 mb-3 transition-colors">
+          className="text-sm text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 mb-3 transition-colors">
           📚 View Prescription History
         </button>
         {histLoaded && history.length === 0 && (
-          <p className="text-xs text-slate-500">No prescriptions yet.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">No prescriptions yet.</p>
         )}
         {histLoaded && history.slice(0,10).map(rx => {
           const meds  = rx.extracted_medicines || []
@@ -654,7 +654,7 @@ export default function Prescription() {
           return (
             <div key={rx.id} className="card mb-2 text-sm">
               <div className="flex items-center justify-between mb-2">
-                <p className="font-medium text-slate-800">
+                <p className="font-medium text-slate-800 dark:text-slate-100">
                   {rx.customer_name} · {rx.created_at?.slice(0,16)}
                 </p>
                 <div className="flex gap-2">
