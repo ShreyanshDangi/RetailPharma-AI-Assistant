@@ -1,4 +1,4 @@
-﻿---
+---
 title: RetailPharma AI Assistant API
 emoji: 💊
 colorFrom: blue

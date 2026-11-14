@@ -1,25 +1,8 @@
 """
 seed_wholesalers.py
 ===================
-Inserts dummy wholesaler data into the database for testing.
-
-YOU control this data. Add your local wholesalers here.
-Each wholesaler has:
-  - name, address, whatsapp_number
-  - a list of companies they stock (must match manufacturer names in ChromaDB)
-
-Usage:
-    cd pharma-retailer-ai
-    python database/seed_wholesalers.py
-
-Run AFTER init_db.py.
-Safe to re-run — it clears existing data and reseeds fresh.
-
-HOW TO ADD YOUR OWN WHOLESALERS:
-  1. Find the manufacturer names from data/processed/manufacturer_list.txt
-  2. Add a new dict to the WHOLESALERS list below
-  3. In companies list, use EXACT manufacturer names from the txt file
-  4. Re-run this script
+Inserts 100% fictional wholesaler data into the database for testing and demos.
+Zero real names, locations, or phone numbers.
 """
 
 import sqlite3
@@ -27,17 +10,12 @@ import os
 
 DB_PATH = "database/inventory.db"
 
-# ─────────────────────────────────────────────────────────────────────────────
-# EDIT THIS LIST to add your real/dummy wholesalers
-# company_name values MUST match manufacturer names from manufacturer_list.txt
-# ─────────────────────────────────────────────────────────────────────────────
-
 WHOLESALERS = [
     {
-        "name":            "Sharma Medical Wholesale",
-        "address":         "12, Nehru Market, Jaipur, Rajasthan 302001",
-        "whatsapp_number": "+919876543210",
-        "email":           "sharma.medical@example.com",
+        "name":            "Metro Pharma Logistics",
+        "address":         "Plot 101, Phase-1 Logistics Hub, Central District 110001",
+        "whatsapp_number": "+919999910001",
+        "email":           "orders@metropharma.example.com",
         "companies": [
             "Micro Labs Ltd",
             "Cipla Ltd",
@@ -47,10 +25,10 @@ WHOLESALERS = [
         ],
     },
     {
-        "name":            "Rajasthan Pharma Distributors",
-        "address":         "45, MI Road, Jaipur, Rajasthan 302001",
-        "whatsapp_number": "+919876543211",
-        "email":           "rajpharma@example.com",
+        "name":            "Apex Healthcare Distributors",
+        "address":         "Suite 404, Trade Towers, Sector 12, Metro Zone 110002",
+        "whatsapp_number": "+919999910002",
+        "email":           "supply@apexhealthcare.example.com",
         "companies": [
             "Dr Reddy's Laboratories Ltd",
             "Zydus Cadila",
@@ -60,10 +38,10 @@ WHOLESALERS = [
         ],
     },
     {
-        "name":            "City Medical Suppliers",
-        "address":         "78, Tonk Road, Jaipur, Rajasthan 302015",
-        "whatsapp_number": "+919876543212",
-        "email":           "citymedical@example.com",
+        "name":            "Zenith Drug Suppliers",
+        "address":         "Unit 15, North Commercial Park, Ring Road 110003",
+        "whatsapp_number": "+919999910003",
+        "email":           "contact@zenithdrugs.example.com",
         "companies": [
             "GlaxoSmithKline Pharmaceuticals Ltd",
             "Sanofi India Ltd",
@@ -73,10 +51,10 @@ WHOLESALERS = [
         ],
     },
     {
-        "name":            "Pooja Drug House",
-        "address":         "23, Vaishali Nagar, Jaipur, Rajasthan 302021",
-        "whatsapp_number": "+919876543213",
-        "email":           "poojadrugs@example.com",
+        "name":            "PrimeCare Pharma Wholesale",
+        "address":         "Building 7B, East Industrial Estate, Metro City 110004",
+        "whatsapp_number": "+919999910004",
+        "email":           "sales@primecare.example.com",
         "companies": [
             "Intas Pharmaceuticals Ltd",
             "Macleods Pharmaceuticals Pvt Ltd",
@@ -86,10 +64,10 @@ WHOLESALERS = [
         ],
     },
     {
-        "name":            "Ganesh Pharma Agencies",
-        "address":         "56, Sanganer Road, Jaipur, Rajasthan 302029",
-        "whatsapp_number": "+919876543214",
-        "email":           "ganeshpharma@example.com",
+        "name":            "Universal Medicine Distributors",
+        "address":         "Warehouse 22, South Logistics Corridor, Metro Zone 110005",
+        "whatsapp_number": "+919999910005",
+        "email":           "dispatch@universalmed.example.com",
         "companies": [
             "Ranbaxy Laboratories Ltd",
             "Elder Pharmaceuticals Ltd",
@@ -99,8 +77,6 @@ WHOLESALERS = [
         ],
     },
 ]
-
-# ─────────────────────────────────────────────────────────────────────────────
 
 
 def seed():
@@ -112,13 +88,11 @@ def seed():
     conn.execute("PRAGMA foreign_keys = ON;")
     cur = conn.cursor()
 
-    # ── clear existing data (clean reseed) ──
     cur.execute("DELETE FROM wholesaler_companies;")
     cur.execute("DELETE FROM wholesalers;")
     conn.commit()
     print("Cleared existing wholesaler data.")
 
-    # ── insert each wholesaler ──
     for w in WHOLESALERS:
         cur.execute(
             """
@@ -139,11 +113,7 @@ def seed():
 
     conn.commit()
     conn.close()
-
-    # ── summary ──
-    print(f"\nSeeded {len(WHOLESALERS)} wholesalers.")
-    print("\nTo verify, run:")
-    print("  python database/verify_db.py")
+    print(f"\nSeeded {len(WHOLESALERS)} fictional wholesalers.")
 
 
 if __name__ == "__main__":
