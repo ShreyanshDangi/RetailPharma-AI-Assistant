@@ -8,7 +8,7 @@ sdk_version: 4.44.0
 app_file: app.py
 pinned: false
 license: mit
-short_description: LangGraph agent that orders medicines from wholesalers and parses Hindi/Hinglish replies
+short_description: LangGraph agent for automated pharmacy medicine ordering
 ---
 
 > ⚙️ **The table above is Hugging Face Spaces configuration.** It tells the Space how to build and run the backend. The project documentation starts below.
