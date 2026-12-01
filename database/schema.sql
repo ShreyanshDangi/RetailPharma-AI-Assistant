@@ -127,6 +127,7 @@ CREATE TABLE IF NOT EXISTS orders (
     status           TEXT    DEFAULT 'confirmed',
     -- status values: confirmed | delivered | cancelled
     pdf_path         TEXT    DEFAULT '',   -- path to generated PDF
+    notes            TEXT    DEFAULT '',   -- optional order notes
     created_at       TEXT    DEFAULT (datetime('now')),
     delivered_at     TEXT
 );

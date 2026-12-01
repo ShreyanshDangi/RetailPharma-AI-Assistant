@@ -46,10 +46,20 @@ SHOP_LICENSE   = os.getenv("SHOP_LICENSE_NO", "DL-DEMO-2026-99999")
 # DB HELPERS
 # ─────────────────────────────────────────────────────────────
 
+_orders_schema_checked = False
+
+
 def _get_conn() -> sqlite3.Connection:
+    global _orders_schema_checked
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
+    if not _orders_schema_checked:
+        cols = [r["name"] for r in conn.execute("PRAGMA table_info(orders)").fetchall()]
+        if cols and "notes" not in cols:
+            conn.execute("ALTER TABLE orders ADD COLUMN notes TEXT DEFAULT ''")
+            conn.commit()
+        _orders_schema_checked = True
     return conn
 
 
